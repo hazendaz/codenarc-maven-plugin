@@ -1,17 +1,33 @@
+/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package io.github.crizzis.codenarc;
 
+import static java.util.Collections.emptyList;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import lombok.experimental.UtilityClass;
+
 import org.codenarc.results.DirectoryResults;
 import org.codenarc.results.FileResults;
 import org.codenarc.results.Results;
 import org.codenarc.rule.Rule;
 import org.codenarc.rule.StubRule;
 import org.codenarc.rule.Violation;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static java.util.Collections.emptyList;
 
 @UtilityClass
 public final class ResultsSamples {
@@ -21,120 +37,74 @@ public final class ResultsSamples {
     }
 
     public static Results defaultPackageSingleFileResults() {
-        return root(1, List.of(
-                directory("", 1, List.of(
-                        sampleApplicationFile()
-                ))));
+        return root(1, List.of(directory("", 1, List.of(sampleApplicationFile()))));
     }
 
     public static Results defaultPackageMultipleFilesResults() {
-        return root(2, List.of(
-                directory("", 2, List.of(
-                        sampleMessageITFile(),
-                        outgoingMessageITFile()
-                ))));
+        return root(2, List.of(directory("", 2, List.of(sampleMessageITFile(), outgoingMessageITFile()))));
     }
 
     public static Results regularPackageMultipleFilesResults() {
-        return root(2, List.of(
-                nestedDirectory(List.of("",
-                        "com",
-                        "com/example",
-                        "com/example/nestedone",
-                        "com/example/nestedone/nestedtwo",
-                        "com/example/nestedone/nestedtwo/nestedthree",
-                        "com/example/nestedone/nestedtwo/nestedthree/nestedfour",
-                        "com/example/nestedone/nestedtwo/nestedthree/nestedfour/nestedfive",
-                        "com/example/nestedone/nestedtwo/nestedthree/nestedfour/nestedfive/packageone"), 2, List.of(
-                        sampleMessageITFile(),
-                        outgoingMessageITFile()
-                ))));
+        return root(2,
+                List.of(nestedDirectory(
+                        List.of("", "com", "com/example", "com/example/nestedone", "com/example/nestedone/nestedtwo",
+                                "com/example/nestedone/nestedtwo/nestedthree",
+                                "com/example/nestedone/nestedtwo/nestedthree/nestedfour",
+                                "com/example/nestedone/nestedtwo/nestedthree/nestedfour/nestedfive",
+                                "com/example/nestedone/nestedtwo/nestedthree/nestedfour/nestedfive/packageone"),
+                        2, List.of(sampleMessageITFile(), outgoingMessageITFile()))));
     }
 
     public static Results multiplePackagesResults() {
-        return root(4, List.of(
-                nestedDirectory(List.of("", "com", "com/example"), 4, List.of(
-                        sampleApplicationFile(),
-                        directory("com/example/packageone", 2, List.of(
-                                sampleMessageITFile(),
-                                outgoingMessageITFile()
-                        )),
-                        directory("com/example/packageonetwo", 1, List.of(
-                                messageStoreTestFile()
-                        ))
-                ))));
+        return root(4, List.of(nestedDirectory(List.of("", "com", "com/example"), 4,
+                List.of(sampleApplicationFile(),
+                        directory("com/example/packageone", 2, List.of(sampleMessageITFile(), outgoingMessageITFile())),
+                        directory("com/example/packageonetwo", 1, List.of(messageStoreTestFile()))))));
     }
 
     public static Results multipleSourcesResults() {
-        return root(2, List.of(
-                nestedDirectory(List.of("",
-                        "com",
-                        "com/example"), 1, List.of(
-                        sampleApplicationFile()
-                )),
-                nestedDirectory(List.of("",
-                        "com",
-                        "com/example",
-                        "com/example/packageone",
-                        "com/example/packageone/packagetwo"), 1, List.of(
-                        outgoingMessageITFile()
-                ))));
+        return root(
+                2, List
+                        .of(nestedDirectory(List.of("", "com", "com/example"), 1, List.of(sampleApplicationFile())),
+                                nestedDirectory(
+                                        List.of("", "com", "com/example", "com/example/packageone",
+                                                "com/example/packageone/packagetwo"),
+                                        1, List.of(outgoingMessageITFile()))));
     }
 
     private static Results sampleApplicationFile() {
-        return file("SampleApplication.groovy", List.of(
-                violation(18,
-                        "private TestConsumer testConsumer",
+        return file("SampleApplication.groovy",
+                List.of(violation(18, "private TestConsumer testConsumer",
                         "The field testConsumer is not used within the class SampleApplication",
-                        rule("UnusedPrivateField", 2))
-        ));
+                        rule("UnusedPrivateField", 2))));
     }
 
     private static Results sampleMessageITFile() {
         return file("SampleMessageIT.groovy", List.of(
-                violation(15,
-                        "import static javax.mail.Flags.Flag.SEEN",
-                        "Static imports should appear before normal imports",
-                        rule("MisorderedStaticImports", 3)),
-                violation(16,
-                        "import static javax.mail.Message.RecipientType.TO",
-                        "Static imports should appear before normal imports",
-                        rule("MisorderedStaticImports", 3)),
-                violation(17,
-                        "import static com.example.Definition.SAMPLE_DEFINITION",
-                        "Static imports should appear before normal imports",
-                        rule("MisorderedStaticImports", 3)),
-                violation(22,
-                        "private TestProcessor processor",
+                violation(15, "import static javax.mail.Flags.Flag.SEEN",
+                        "Static imports should appear before normal imports", rule("MisorderedStaticImports", 3)),
+                violation(16, "import static javax.mail.Message.RecipientType.TO",
+                        "Static imports should appear before normal imports", rule("MisorderedStaticImports", 3)),
+                violation(17, "import static com.example.Definition.SAMPLE_DEFINITION",
+                        "Static imports should appear before normal imports", rule("MisorderedStaticImports", 3)),
+                violation(22, "private TestProcessor processor",
                         "The field processor is not used within the class SampleMessageIT",
-                        rule("UnusedPrivateField", 2))
-        ));
+                        rule("UnusedPrivateField", 2))));
     }
 
     private static Results outgoingMessageITFile() {
         return file("OutgoingMessageIT.groovy", List.of(
-                violation(6,
-                        "import static com.example.Samples.SAMPLE_CODE",
-                        "Static imports should appear before normal imports",
-                        rule("MisorderedStaticImports", 3)),
-                violation(13,
-                        "import com.example.MessageStatus",
-                        "The [com.example.MessageStatus] import is never referenced",
-                        rule("UnusedImport", 3)),
-                violation(16,
-                        "import static com.example.MessageStatus.SENT",
-                        "Static imports should appear before normal imports",
-                        rule("MisorderedStaticImports", 3))
-        ));
+                violation(6, "import static com.example.Samples.SAMPLE_CODE",
+                        "Static imports should appear before normal imports", rule("MisorderedStaticImports", 3)),
+                violation(13, "import com.example.MessageStatus",
+                        "The [com.example.MessageStatus] import is never referenced", rule("UnusedImport", 3)),
+                violation(16, "import static com.example.MessageStatus.SENT",
+                        "Static imports should appear before normal imports", rule("MisorderedStaticImports", 3))));
     }
 
     private static Results messageStoreTestFile() {
-        return file("MessageStoreTest.groovy", List.of(
-                violation(6,
-                        "import static com.example.Direction.INCOMING",
-                        "Static imports should appear before normal imports",
-                        rule("MisorderedStaticImports", 3))
-        ));
+        return file("MessageStoreTest.groovy", List.of(violation(6, "import static com.example.Direction.INCOMING",
+                "Static imports should appear before normal imports", rule("MisorderedStaticImports", 3))));
     }
 
     private static Results root(int numberOfFiles, List<Results> children) {

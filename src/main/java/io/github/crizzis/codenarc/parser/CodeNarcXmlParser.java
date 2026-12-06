@@ -1,7 +1,31 @@
+/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package io.github.crizzis.codenarc.parser;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import static java.util.Map.entry;
+import static javax.xml.stream.XMLStreamConstants.*;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.function.Consumer;
 
 import javax.inject.Named;
 import javax.inject.Singleton;
@@ -13,21 +37,13 @@ import javax.xml.stream.events.Characters;
 import javax.xml.stream.events.EndElement;
 import javax.xml.stream.events.StartElement;
 import javax.xml.stream.events.XMLEvent;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.function.Consumer;
 
-import static java.util.Map.entry;
-import static javax.xml.stream.XMLStreamConstants.*;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 /**
- *  CodeNarc XML report parser. This class converts XML CodeNarc output files into
- *  instances of {@link org.codenarc.results.Results}
+ * CodeNarc XML report parser. This class converts XML CodeNarc output files into instances of
+ * {@link org.codenarc.results.Results}
  */
 @Named
 @Singleton
@@ -42,8 +58,8 @@ public class CodeNarcXmlParser {
             CodeNarcXmlEventProcessor processor = new CodeNarcXmlEventProcessor(xmlEventReader);
             processor.process();
             return processor.getAnalysis();
-        } catch (IOException | XMLStreamException | ClassCastException
-                | IllegalArgumentException | IllegalStateException | NoSuchElementException e) {
+        } catch (IOException | XMLStreamException | ClassCastException | IllegalArgumentException
+                | IllegalStateException | NoSuchElementException e) {
             throw new XmlParserException(e);
         }
     }
@@ -57,30 +73,22 @@ public class CodeNarcXmlParser {
         private final CodeNarcXmlEventConsumer consumer = new CodeNarcXmlEventConsumer();
 
         private final Map<String, Consumer<EndElement>> END_ELEMENT_CONSUMER_METHODS = Map.ofEntries(
-                entry("CodeNarc", consumer::consumeEndCodeNarc),
-                entry("Report", consumer::consumeEndReport),
+                entry("CodeNarc", consumer::consumeEndCodeNarc), entry("Report", consumer::consumeEndReport),
                 entry("Project", consumer::consumeEndProject),
                 entry("SourceDirectory", consumer::consumeEndSourceDirectory),
                 entry("PackageSummary", consumer::consumeEndPackageSummary),
-                entry("Package", consumer::consumeEndPackage),
-                entry("File", consumer::consumeEndFile),
-                entry("Violation", consumer::consumeEndViolation),
-                entry("SourceLine", consumer::consumeEndSourceLine),
-                entry("Message", consumer::consumeEndMessage)
-        );
+                entry("Package", consumer::consumeEndPackage), entry("File", consumer::consumeEndFile),
+                entry("Violation", consumer::consumeEndViolation), entry("SourceLine", consumer::consumeEndSourceLine),
+                entry("Message", consumer::consumeEndMessage));
 
         private final Map<String, Consumer<StartElement>> START_ELEMENT_CONSUMER_METHODS = Map.ofEntries(
-                entry("CodeNarc", consumer::consumeStartCodeNarc),
-                entry("Report", consumer::consumeStartReport),
+                entry("CodeNarc", consumer::consumeStartCodeNarc), entry("Report", consumer::consumeStartReport),
                 entry("Project", consumer::consumeStartProject),
                 entry("SourceDirectory", consumer::consumeStartSourceDirectory),
                 entry("PackageSummary", consumer::consumeStartPackageSummary),
-                entry("Package", consumer::consumeStartPackage),
-                entry("File", consumer::consumeStartFile),
+                entry("Package", consumer::consumeStartPackage), entry("File", consumer::consumeStartFile),
                 entry("Violation", consumer::consumeStartViolation),
-                entry("SourceLine", consumer::consumeStartSourceLine),
-                entry("Message", consumer::consumeStartMessage)
-        );
+                entry("SourceLine", consumer::consumeStartSourceLine), entry("Message", consumer::consumeStartMessage));
 
         void process() throws XMLStreamException {
             while (eventReader.hasNext()) {
@@ -104,7 +112,8 @@ public class CodeNarcXmlParser {
             END_ELEMENT_CONSUMER_METHODS.getOrDefault(name, element -> verifyIgnoredTag(name)).accept(endElement);
         }
 
-        private void handleStartElement(XMLEventReader eventReader, StartElement startElement) throws XMLStreamException {
+        private void handleStartElement(XMLEventReader eventReader, StartElement startElement)
+                throws XMLStreamException {
             String name = startElement.getName().getLocalPart();
             if (consumer.getSkippedTags().contains(name)) {
                 skipUntilEnd(eventReader, name);

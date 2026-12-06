@@ -1,21 +1,39 @@
+/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package io.github.crizzis.codenarc.report;
 
-import io.github.crizzis.codenarc.parser.CodeNarcAnalysis;
-import lombok.Getter;
-import lombok.Setter;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.maven.doxia.sink.Sink;
-import org.codenarc.results.DirectoryResults;
-import org.codenarc.results.Results;
+import static io.github.crizzis.codenarc.report.ResultWalker.*;
 
-import javax.inject.Named;
-import javax.inject.Singleton;
+import io.github.crizzis.codenarc.parser.CodeNarcAnalysis;
+
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
 
-import static io.github.crizzis.codenarc.report.ResultWalker.*;
+import javax.inject.Named;
+import javax.inject.Singleton;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.maven.doxia.sink.Sink;
+import org.codenarc.results.DirectoryResults;
+import org.codenarc.results.Results;
 
 /**
  * CodeNarc report generator. Takes an instance of {@link CodeNarcAnalysis} as input
@@ -57,8 +75,10 @@ public class CodeNarcReportGenerator implements Localizable {
         sink.section1();
         printSectionTitle(sink, getCodeNarcMessages(locale).getString("report.codenarc.name"));
         printParagraph(sink, getCodeNarcMessages(locale).getString("report.codenarc.content_description"));
-        printKeyValue(sink, getCodeNarcMessages(locale).getString("report.codenarc.version_caption"), input.getCodeNarcVersion());
-        printKeyValue(sink, getCodeNarcMessages(locale).getString("report.codenarc.generation_time_caption"), input.getReportTimestamp());
+        printKeyValue(sink, getCodeNarcMessages(locale).getString("report.codenarc.version_caption"),
+                input.getCodeNarcVersion());
+        printKeyValue(sink, getCodeNarcMessages(locale).getString("report.codenarc.generation_time_caption"),
+                input.getReportTimestamp());
         sink.section1_();
     }
 
@@ -77,7 +97,8 @@ public class CodeNarcReportGenerator implements Localizable {
             if (sourceRootDirectories.hasNext()) {
                 printSourceDirectoryTitle(sink, sourceRootDirectories.next(), locale);
             }
-            printResultTable(sink, new PackageSummaryTableRenderer(locale), (Results) sourceRoot, DIRECTORIES_WITH_FILES);
+            printResultTable(sink, new PackageSummaryTableRenderer(locale), (Results) sourceRoot,
+                    DIRECTORIES_WITH_FILES);
         });
         sink.section1_();
     }
@@ -141,7 +162,8 @@ public class CodeNarcReportGenerator implements Localizable {
         renderer.renderTable(sink, elements);
     }
 
-    private void printResultTable(Sink sink, TableRenderer<Results> renderer, Results root, Predicate<Results> include) {
+    private void printResultTable(Sink sink, TableRenderer<Results> renderer, Results root,
+            Predicate<Results> include) {
         renderer.renderTable(sink, renderingCallback -> resultWalker.walk(root, include, renderingCallback));
     }
 

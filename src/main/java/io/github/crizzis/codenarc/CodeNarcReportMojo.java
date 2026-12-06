@@ -1,22 +1,40 @@
+/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package io.github.crizzis.codenarc;
+
+import static org.apache.maven.plugins.annotations.LifecyclePhase.SITE;
 
 import io.github.crizzis.codenarc.parser.CodeNarcAnalysis;
 import io.github.crizzis.codenarc.parser.CodeNarcXmlParser;
 import io.github.crizzis.codenarc.report.CodeNarcReportGenerator;
+
+import java.io.File;
+import java.util.Locale;
+import java.util.ResourceBundle;
+
+import javax.inject.Inject;
+
 import lombok.Getter;
 import lombok.Setter;
+
 import org.apache.maven.plugins.annotations.Execute;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.reporting.AbstractMavenReport;
 import org.apache.maven.reporting.MavenReportException;
-
-import javax.inject.Inject;
-import java.io.File;
-import java.util.Locale;
-import java.util.ResourceBundle;
-
-import static org.apache.maven.plugins.annotations.LifecyclePhase.SITE;
 
 /**
  * Create a CodeNarc report (implies the execution of the {@code verify} goal)
@@ -39,13 +57,13 @@ public class CodeNarcReportMojo extends AbstractMavenReport {
     /**
      * Location where the generated XML report will be created
      */
-    @Parameter(property="codenarc.xmlOutputDirectory", defaultValue = "${project.build.directory}")
+    @Parameter(property = "codenarc.xmlOutputDirectory", defaultValue = "${project.build.directory}")
     private File xmlOutputDirectory;
 
     /**
      * Set this to "true" to bypass CodeNarc report generation entirely
      */
-    @Parameter(property="codenarc.skip", defaultValue = "false")
+    @Parameter(property = "codenarc.skip", defaultValue = "false")
     private boolean skip;
 
     @Override
@@ -56,7 +74,8 @@ public class CodeNarcReportMojo extends AbstractMavenReport {
             return false;
         }
         if (!xmlOutputFile.exists() || !xmlOutputFile.canRead()) {
-            getLog().info(String.format("CodeNarc report %s not found - skipping HTML report generation", xmlOutputFile.getPath()));
+            getLog().info(String.format("CodeNarc report %s not found - skipping HTML report generation",
+                    xmlOutputFile.getPath()));
             return false;
         }
         return true;

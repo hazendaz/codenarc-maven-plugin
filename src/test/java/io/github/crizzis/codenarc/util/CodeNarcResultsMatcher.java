@@ -1,11 +1,21 @@
+/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package io.github.crizzis.codenarc.util;
 
-import lombok.RequiredArgsConstructor;
-import org.codenarc.results.Results;
-import org.codenarc.rule.Rule;
-import org.codenarc.rule.Violation;
-import org.hamcrest.BaseMatcher;
-import org.hamcrest.Description;
+import static lombok.AccessLevel.PRIVATE;
 
 import java.util.Comparator;
 import java.util.Iterator;
@@ -13,7 +23,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiPredicate;
 
-import static lombok.AccessLevel.PRIVATE;
+import lombok.RequiredArgsConstructor;
+
+import org.codenarc.results.Results;
+import org.codenarc.rule.Rule;
+import org.codenarc.rule.Violation;
+import org.hamcrest.BaseMatcher;
+import org.hamcrest.Description;
 
 @SuppressWarnings("unchecked")
 @RequiredArgsConstructor(access = PRIVATE)
@@ -44,7 +60,7 @@ public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
         }
         if (actual.getTotalNumberOfFiles(false) != expected.getTotalNumberOfFiles(false)
                 || !areListsEqual(actual.getChildren(), expected.getChildren(), this::areEqual)) {
-            recordMismatch(actual, expected); //only needed when children lists differ in size
+            recordMismatch(actual, expected); // only needed when children lists differ in size
             return false;
         }
         return true;
@@ -63,22 +79,18 @@ public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
     }
 
     private Comparator<Violation> violationComparator() {
-        return Comparator
-                .comparing(Violation::getLineNumber)
-                .thenComparing(Violation::getMessage)
-                .thenComparing(Violation::getSourceLine)
-                .thenComparing(Violation::getRule, ruleComparator());
+        return Comparator.comparing(Violation::getLineNumber).thenComparing(Violation::getMessage)
+                .thenComparing(Violation::getSourceLine).thenComparing(Violation::getRule, ruleComparator());
     }
 
     private Comparator<Rule> ruleComparator() {
-        return Comparator.comparing(Rule::getName)
-                .thenComparingInt(Rule::getPriority)
+        return Comparator.comparing(Rule::getName).thenComparingInt(Rule::getPriority)
                 .thenComparingInt(Rule::getCompilerPhase);
     }
 
     private <T> boolean areListsEqual(List<T> actual, List<T> expected, Comparator<T> comparator) {
-        return areListsEqual(actual, expected,
-                (BiPredicate<T, T>) (actualElement, expectedElement) -> comparator.compare(actualElement, expectedElement) == 0);
+        return areListsEqual(actual, expected, (BiPredicate<T, T>) (actualElement,
+                expectedElement) -> comparator.compare(actualElement, expectedElement) == 0);
     }
 
     private <T> boolean areListsEqual(List<T> actual, List<T> expected, BiPredicate<T, T> comparisonPredicate) {
@@ -106,8 +118,6 @@ public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
 
     @Override
     public void describeMismatch(Object item, Description description) {
-        description.appendValue(deepMismatchActual)
-                .appendText(" does not match ")
-                .appendValue(deepMismatchExpected);
+        description.appendValue(deepMismatchActual).appendText(" does not match ").appendValue(deepMismatchExpected);
     }
 }

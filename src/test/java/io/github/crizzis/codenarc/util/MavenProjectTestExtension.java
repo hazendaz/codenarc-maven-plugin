@@ -1,4 +1,23 @@
+/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package io.github.crizzis.codenarc.util;
+
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.it.VerificationException;
@@ -9,11 +28,8 @@ import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
 import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
 import org.junit.jupiter.api.extension.*;
 
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-
-public class MavenProjectTestExtension implements BeforeTestExecutionCallback, AfterTestExecutionCallback, ParameterResolver {
+public class MavenProjectTestExtension
+        implements BeforeTestExecutionCallback, AfterTestExecutionCallback, ParameterResolver {
 
     private static final String VERIFIER = "verifier";
     private static final String PROJECT_ROOT = "projectRoot";
@@ -31,8 +47,7 @@ public class MavenProjectTestExtension implements BeforeTestExecutionCallback, A
     @Override
     public void beforeTestExecution(ExtensionContext context) throws Exception {
         ExtensionContext.Store methodScopedStore = getMethodScopedStore(context);
-        File projectRoot = ResourceExtractor.simpleExtractResources(
-                context.getRequiredTestClass(),
+        File projectRoot = ResourceExtractor.simpleExtractResources(context.getRequiredTestClass(),
                 getTestResourceProjectRoot(context));
         methodScopedStore.put(PROJECT_ROOT, projectRoot);
         methodScopedStore.put(VERIFIER, prepareVerifier(projectRoot, context));
@@ -54,7 +69,8 @@ public class MavenProjectTestExtension implements BeforeTestExecutionCallback, A
     }
 
     @Override
-    public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
+    public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext)
+            throws ParameterResolutionException {
         return isVerifier(parameterContext) || isProjectRoot(parameterContext) || isModel(parameterContext);
     }
 
@@ -63,7 +79,8 @@ public class MavenProjectTestExtension implements BeforeTestExecutionCallback, A
     }
 
     @Override
-    public Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
+    public Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext)
+            throws ParameterResolutionException {
         if (isVerifier(parameterContext)) {
             return getMethodScopedStore(extensionContext).get(VERIFIER);
         } else if (isProjectRoot(parameterContext)) {

@@ -1,21 +1,39 @@
+/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package io.github.crizzis.codenarc.parser;
 
 import com.google.inject.internal.util.Iterables;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.codenarc.results.DirectoryResults;
-import org.codenarc.results.FileResults;
-import org.codenarc.results.Results;
-import org.codenarc.rule.StubRule;
-import org.codenarc.rule.Violation;
+
+import java.util.*;
 
 import javax.xml.namespace.QName;
 import javax.xml.stream.events.Characters;
 import javax.xml.stream.events.EndElement;
 import javax.xml.stream.events.StartElement;
-import java.util.*;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import org.codenarc.results.DirectoryResults;
+import org.codenarc.results.FileResults;
+import org.codenarc.results.Results;
+import org.codenarc.rule.StubRule;
+import org.codenarc.rule.Violation;
 
 @SuppressWarnings("unchecked")
 class CodeNarcXmlEventConsumer {
@@ -87,16 +105,19 @@ class CodeNarcXmlEventConsumer {
         peekAs(CodeNarcAnalysis.class).setResults(packageSummary);
     }
 
-    void consumeEndReport(EndElement endElement) {}
+    void consumeEndReport(EndElement endElement) {
+    }
 
-    void consumeEndProject(EndElement endElement) {}
+    void consumeEndProject(EndElement endElement) {
+    }
 
     void consumeEndSourceDirectory(EndElement endElement) {
         SourceDirectoryHolder sourceDirectory = popAs(SourceDirectoryHolder.class);
         peekAs(CodeNarcAnalysis.class).addSourceDirectory(sourceDirectory.getValue());
     }
 
-    void consumeEndPackageSummary(EndElement endElement) {}
+    void consumeEndPackageSummary(EndElement endElement) {
+    }
 
     void consumeEndPackage(EndElement endElement) {
         DirectoryResults child = popAs(DirectoryResults.class);
@@ -237,7 +258,7 @@ class CodeNarcXmlEventConsumer {
     @Getter
     @Setter
     @AllArgsConstructor
-    private static class FileResultsHolder { //needed because FileResults does not allow for appending new violations
+    private static class FileResultsHolder { // needed because FileResults does not allow for appending new violations
         private String name;
         private List<Violation> violations = new ArrayList<>();
 

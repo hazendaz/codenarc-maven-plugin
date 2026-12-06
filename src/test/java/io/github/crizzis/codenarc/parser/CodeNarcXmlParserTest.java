@@ -1,6 +1,33 @@
+/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package io.github.crizzis.codenarc.parser;
 
+import static io.github.crizzis.codenarc.ResultsSamples.*;
+import static io.github.crizzis.codenarc.util.CodeNarcResultsMatcher.equalToResults;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.equalTo;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
+
 import io.github.crizzis.codenarc.util.Phrasify;
+
+import java.io.File;
+import java.net.URL;
+import java.util.stream.Stream;
+
 import org.codenarc.results.Results;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -9,17 +36,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junitpioneer.jupiter.DefaultLocale;
-
-import java.io.File;
-import java.net.URL;
-import java.util.stream.Stream;
-
-import static io.github.crizzis.codenarc.ResultsSamples.*;
-import static io.github.crizzis.codenarc.util.CodeNarcResultsMatcher.equalToResults;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.Matchers.equalTo;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 @DefaultLocale("en-US")
 @DisplayNameGeneration(Phrasify.class)
@@ -30,30 +46,28 @@ class CodeNarcXmlParserTest {
     @ParameterizedTest(name = "should build correct results for {0}")
     @MethodSource
     void shouldBuildCorrectResults_whenValidXmlInput(String fileName, Results expected) throws Exception {
-        //when
+        // when
         Results results = parser.parse(new File(resource(fileName).toURI())).getResults();
 
-        //then
+        // then
         MatcherAssert.assertThat(results, equalToResults(expected));
     }
 
     static Stream<Arguments> shouldBuildCorrectResults_whenValidXmlInput() {
-        return Stream.of(
-                arguments("sample/codenarc-empty.xml", emptyResults()),
+        return Stream.of(arguments("sample/codenarc-empty.xml", emptyResults()),
                 arguments("sample/codenarc-default-package-single-file.xml", defaultPackageSingleFileResults()),
                 arguments("sample/codenarc-default-package-multiple-files.xml", defaultPackageMultipleFilesResults()),
                 arguments("sample/codenarc-regular-package-multiple-files.xml", regularPackageMultipleFilesResults()),
                 arguments("sample/codenarc-multiple-packages.xml", multiplePackagesResults()),
-                arguments("sample/codenarc-multiple-sources.xml", multipleSourcesResults())
-        );
+                arguments("sample/codenarc-multiple-sources.xml", multipleSourcesResults()));
     }
 
     @Test
     void shouldReadCorrectTimestampSourcesProjectTitleAndCodeNarcVersion_whenValidXmlInput() throws Exception {
-        //when
+        // when
         CodeNarcAnalysis analysis = parser.parse(new File(resource("sample/codenarc-multiple-sources.xml").toURI()));
 
-        //then
+        // then
         assertThat(analysis.getReportTimestamp(), equalTo("Jan 03, 2020, 10:28:35 AM"));
         assertThat(analysis.getCodeNarcVersion(), equalTo("0.27.0"));
         assertThat(analysis.getProjectTitle(), equalTo("sample-mail-receiver"));

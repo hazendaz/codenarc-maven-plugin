@@ -1,9 +1,36 @@
+/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package io.github.crizzis.codenarc;
+
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.crizzis.codenarc.util.MavenProjectTest;
 import io.github.crizzis.codenarc.util.MinimalDocumentBuilderFactory;
 import io.github.crizzis.codenarc.util.Phrasify;
 import io.github.crizzis.codenarc.util.ProjectRoot;
+
+import java.io.File;
+import java.io.IOException;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+
 import org.apache.maven.it.VerificationException;
 import org.apache.maven.it.Verifier;
 import org.hamcrest.Matcher;
@@ -11,16 +38,6 @@ import org.junit.jupiter.api.DisplayNameGeneration;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-import java.io.File;
-import java.io.IOException;
-
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayNameGeneration(Phrasify.class)
 class VerifyGoalIT {
@@ -34,10 +51,10 @@ class VerifyGoalIT {
 
     @MavenProjectTest("/projects/verify-minimal-config-no-violations")
     void verifyMinimalConfig_shouldSucceed(Verifier verifier, @ProjectRoot File projectRoot) throws Exception {
-        //when
+        // when
         verifier.executeGoal("verify");
 
-        //then
+        // then
         verifier.assertFilePresent("target/CodeNarc.xml");
         Document codeNarcReport = parseXml(projectRoot, "target/CodeNarc.xml");
         assertThat(codeNarcReport, hasProjectName("verify-minimal-config-no-violations"));
@@ -48,8 +65,9 @@ class VerifyGoalIT {
     @MavenProjectTest("/projects/verify-minimal-config-violations-above-threshold")
     void verifyMinimalConfig_shouldFail_whenViolationsAboveThreshold(Verifier verifier, @ProjectRoot File projectRoot)
             throws Exception {
-        //when, then
-        VerificationException exception = assertThrows(VerificationException.class, () -> verifier.executeGoal("verify"));
+        // when, then
+        VerificationException exception = assertThrows(VerificationException.class,
+                () -> verifier.executeGoal("verify"));
         assertThat(exception.getMessage(), startsWith("Exit code was non-zero"));
         verifier.verifyTextInLog("CodeNarc completed: (p1=0; p2=5; p3=0)");
         verifier.verifyTextInLog("totalPriority2Violations exceeded threshold of 3 errors with 5");
@@ -62,10 +80,10 @@ class VerifyGoalIT {
     @MavenProjectTest("/projects/verify-custom-config")
     void verifyCustomConfig_shouldRespectCustomSettings(Verifier verifier, @ProjectRoot File projectRoot)
             throws Exception {
-        //when
+        // when
         verifier.executeGoal("codenarc:verify");
 
-        //then
+        // then
         verifier.verifyTextInLog("Using rule sets: rulesets/formatting.xml");
         verifier.verifyTextInLog("custom.xml");
         verifier.verifyTextInLog("CodeNarc completed: (p1=0; p2=6; p3=10)");
@@ -81,29 +99,29 @@ class VerifyGoalIT {
 
     @MavenProjectTest("/projects/verify-custom-config")
     void verifyCustomConfig_shouldNotRun_whenExecutionSkipped(Verifier verifier) throws Exception {
-        //given
+        // given
         verifier.addCliOption("-P profile-with-codenarc-verify-disabled");
 
-        //when
+        // when
         verifier.executeGoal("verify");
 
-        //then
+        // then
         verifier.verifyErrorFreeLog();
         verifier.verifyTextInLog("Plugin execution skipped");
         verifier.assertFileNotPresent("target/reports/CodeNarc.xml");
     }
 
     @MavenProjectTest("/projects/verify-preexisting-report")
-    void verifyPreexistingReport_shouldConsumePreexistingReportCorrectly(Verifier verifier, @ProjectRoot File projectRoot)
-            throws Exception {
-        //when
+    void verifyPreexistingReport_shouldConsumePreexistingReportCorrectly(Verifier verifier,
+            @ProjectRoot File projectRoot) throws Exception {
+        // when
         verifier.executeGoal("codenarc:verify@generate-report");
 
-        //then
+        // then
         verifier.verifyTextInLog("CodeNarc completed: (p1=0; p2=5; p3=0)");
         verifier.assertFilePresent("target/CodeNarc.xml");
 
-        //when, then
+        // when, then
         verifier.resetStreams();
         verifier.setAutoclean(false);
         assertThrows(VerificationException.class, () -> verifier.executeGoal("codenarc:verify@consume-report"));
