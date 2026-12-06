@@ -31,8 +31,8 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
-import org.apache.maven.it.VerificationException;
-import org.apache.maven.it.Verifier;
+import org.apache.maven.shared.verifier.VerificationException;
+import org.apache.maven.shared.verifier.Verifier;
 import org.hamcrest.Matcher;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.w3c.dom.Document;
@@ -55,7 +55,7 @@ class VerifyGoalIT {
         verifier.executeGoal("verify");
 
         // then
-        verifier.assertFilePresent("target/CodeNarc.xml");
+        verifier.verifyFilePresent("target/CodeNarc.xml");
         Document codeNarcReport = parseXml(projectRoot, "target/CodeNarc.xml");
         assertThat(codeNarcReport, hasProjectName("verify-minimal-config-no-violations"));
         verifier.verifyTextInLog("CodeNarc completed: (p1=0; p2=0; p3=0)");
@@ -72,7 +72,7 @@ class VerifyGoalIT {
         verifier.verifyTextInLog("CodeNarc completed: (p1=0; p2=5; p3=0)");
         verifier.verifyTextInLog("totalPriority2Violations exceeded threshold of 3 errors with 5");
 
-        verifier.assertFilePresent("target/CodeNarc.xml");
+        verifier.verifyFilePresent("target/CodeNarc.xml");
         Document codeNarcReport = parseXml(projectRoot, "target/CodeNarc.xml");
         assertThat(codeNarcReport, includesSourceDirectory(1, "src/main/groovy"));
     }
@@ -88,7 +88,7 @@ class VerifyGoalIT {
         verifier.verifyTextInLog("custom.xml");
         verifier.verifyTextInLog("CodeNarc completed: (p1=0; p2=6; p3=10)");
 
-        verifier.assertFilePresent("target/reports/CodeNarc.xml");
+        verifier.verifyFilePresent("target/reports/CodeNarc.xml");
         Document codeNarcReport = parseXml(projectRoot, "target/reports/CodeNarc.xml");
         assertThat(codeNarcReport, includesSourceDirectory(1, "src/main/groovy"));
         assertThat(codeNarcReport, includesSourceDirectory(2, "src/main/additional"));
@@ -108,7 +108,7 @@ class VerifyGoalIT {
         // then
         verifier.verifyErrorFreeLog();
         verifier.verifyTextInLog("Plugin execution skipped");
-        verifier.assertFileNotPresent("target/reports/CodeNarc.xml");
+        verifier.verifyFileNotPresent("target/reports/CodeNarc.xml");
     }
 
     @MavenProjectTest("/projects/verify-preexisting-report")
@@ -119,7 +119,7 @@ class VerifyGoalIT {
 
         // then
         verifier.verifyTextInLog("CodeNarc completed: (p1=0; p2=5; p3=0)");
-        verifier.assertFilePresent("target/CodeNarc.xml");
+        verifier.verifyFilePresent("target/CodeNarc.xml");
 
         // when, then
         verifier.resetStreams();

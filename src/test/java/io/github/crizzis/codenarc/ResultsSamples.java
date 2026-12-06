@@ -112,7 +112,7 @@ public final class ResultsSamples {
     }
 
     private static DirectoryResults directory(String path, int numberOfFiles, List<Results> children) {
-        DirectoryResults result = new DirectoryResults(path, numberOfFiles);
+        DirectoryResults result = new DirectoryResults(path);
         children.forEach(result::addChild);
         return result;
     }

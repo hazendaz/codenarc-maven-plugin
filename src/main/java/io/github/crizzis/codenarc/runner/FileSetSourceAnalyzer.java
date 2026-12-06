@@ -44,7 +44,7 @@ class FileSetSourceAnalyzer extends AbstractSourceAnalyzer {
     public Results analyze(RuleSet ruleSet) {
         return fileSets.stream().map(fileSet -> analyze(fileSet, ruleSet))
                 .collect(Collector.of(DirectoryResults::new, DirectoryResults::addChild, (left, right) -> {
-                    ((List<Results>) right.getChildren()).forEach(left::addChild);
+                    right.getChildren().forEach(left::addChild);
                     return left;
                 }));
     }

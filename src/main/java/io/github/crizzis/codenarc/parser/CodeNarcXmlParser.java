@@ -159,6 +159,8 @@ public class CodeNarcXmlParser {
 
     public static class XmlParserException extends Exception {
 
+        private static final long serialVersionUID = 1L;
+
         public XmlParserException(Throwable cause) {
             super(cause);
         }

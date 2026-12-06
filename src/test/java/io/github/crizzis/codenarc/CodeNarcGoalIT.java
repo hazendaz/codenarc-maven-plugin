@@ -30,7 +30,7 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
-import org.apache.maven.it.Verifier;
+import org.apache.maven.shared.verifier.Verifier;
 import org.hamcrest.Matcher;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.util.DefaultLocale;
@@ -56,8 +56,8 @@ public class CodeNarcGoalIT {
 
         // then
         verifier.verifyErrorFreeLog();
-        verifier.assertFilePresent("target/CodeNarc.xml");
-        verifier.assertFilePresent("target/site/codenarc.html");
+        verifier.verifyFilePresent("target/CodeNarc.xml");
+        verifier.verifyFilePresent("target/site/codenarc.html");
         Document codenarcHtml = parseXml(projectRoot, "target/site/codenarc.html");
         assertThat(codenarcHtml, hasSection(1, "CodeNarc Report"));
         assertThat(codenarcHtml, hasSection(2, "Summary"));
@@ -78,8 +78,8 @@ public class CodeNarcGoalIT {
 
         // then
         verifier.verifyErrorFreeLog();
-        verifier.assertFilePresent("target/reports/CodeNarc.xml");
-        verifier.assertFilePresent("target/site/codenarc.html");
+        verifier.verifyFilePresent("target/reports/CodeNarc.xml");
+        verifier.verifyFilePresent("target/site/codenarc.html");
         Document codenarcHtml = parseXml(projectRoot, "target/site/codenarc.html");
         assertThat(codenarcHtml, hasSourceDirectory("src/main/additional"));
         assertThat(codenarcHtml, hasFileViolation("com/example/TestClassIncluded.groovy", "ClassEndsWithBlankLine"));

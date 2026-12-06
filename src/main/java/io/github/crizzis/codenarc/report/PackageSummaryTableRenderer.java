@@ -74,6 +74,6 @@ class PackageSummaryTableRenderer implements TableRenderer<Results>, Localizable
     }
 
     private String getPackageName(Results element) {
-        return StringUtils.isBlank(element.getPath()) ? defaultPackageName : element.getPath().replaceAll("/", ".");
+        return StringUtils.isBlank(element.getPath()) ? defaultPackageName : element.getPath().replace("/", ".");
     }
 }
