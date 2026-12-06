@@ -1,4 +1,10 @@
-**.iml
-**/.idea/
-**/target/
-/.mvn/wrapper/maven-wrapper.jar
+/.idea
+/.factorypath
+/.settings
+/.classpath
+/.project
+/target
+.mvn/wrapper/maven-wrapper.jar
+*.ipr
+*.releaseBackup
+release.properties
