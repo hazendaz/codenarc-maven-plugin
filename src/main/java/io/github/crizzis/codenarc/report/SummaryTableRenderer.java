@@ -51,7 +51,7 @@ class SummaryTableRenderer implements TableRenderer<DirectoryResults>, Localizab
     public int getValue(DirectoryResults element, int index) {
         switch (index) {
             case 0:
-                return element.getTotalNumberOfFiles(false);
+                return element.getTotalNumberOfFiles();
             case 1:
                 return element.getNumberOfFilesWithViolations(PRIORITY_THREE);
             case 2:
