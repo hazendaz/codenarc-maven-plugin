@@ -93,6 +93,14 @@
 
     <dependencyManagement>
         <dependencies>
+                <dependency>
+                    <groupId>org.apache.groovy</groupId>
+                    <artifactId>groovy-bom</artifactId>
+                    <version>6.0.0</version>
+                    <scope>import</scope>
+                    <type>pom</type>
+                </dependency>
+
             <dependency>
                 <groupId>commons-beanutils</groupId>
                 <artifactId>commons-beanutils</artifactId>
@@ -178,7 +186,12 @@
         <dependency>
             <groupId>org.codenarc</groupId>
             <artifactId>CodeNarc</artifactId>
-            <version>3.6.0-groovy-4.0</version>
+            <version>4.0.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy</artifactId>
         </dependency>
 
         <dependency>
