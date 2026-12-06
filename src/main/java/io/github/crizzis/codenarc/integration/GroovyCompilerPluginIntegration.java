@@ -29,7 +29,27 @@ import org.apache.maven.model.FileSet;
  */
 public interface GroovyCompilerPluginIntegration {
 
+    /**
+     * Get sources.
+     *
+     * @param build
+     *            the build
+     * @param mavenSession
+     *            the maven session
+     *
+     * @return the optional
+     */
     Optional<FileSet[]> getSources(Build build, MavenSession mavenSession);
 
+    /**
+     * Get test sources.
+     *
+     * @param build
+     *            the build
+     * @param mavenSession
+     *            the maven session
+     *
+     * @return the optional
+     */
     Optional<FileSet[]> getTestSources(Build build, MavenSession mavenSession);
 }

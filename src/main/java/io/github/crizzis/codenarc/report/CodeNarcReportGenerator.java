@@ -42,11 +42,24 @@ import org.codenarc.results.Results;
 @Singleton
 public class CodeNarcReportGenerator implements Localizable {
 
+    /** The max priority. */
     private static final int MAX_PRIORITY = 3;
+    /** The key value separator. */
     private static final String KEY_VALUE_SEPARATOR = ": ";
 
+    /** The result walker. */
     private final ResultWalker resultWalker = new ResultWalker();
 
+    /**
+     * Generate.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
     public void generate(CodeNarcAnalysis input, Sink sink, Locale locale) {
         sink.head();
         generateHead(input, sink, locale);
@@ -56,12 +69,32 @@ public class CodeNarcReportGenerator implements Localizable {
         sink.body_();
     }
 
+    /**
+     * Generate head.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
     private void generateHead(CodeNarcAnalysis input, Sink sink, Locale locale) {
         sink.title();
         sink.text(getCodeNarcMessages(locale).getString("report.codenarc.name"));
         sink.title_();
     }
 
+    /**
+     * Generate body.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
     private void generateBody(CodeNarcAnalysis input, Sink sink, Locale locale) {
         generateHeading(input, sink, locale);
         generateSummary(input, sink, locale);
@@ -71,6 +104,16 @@ public class CodeNarcReportGenerator implements Localizable {
         }
     }
 
+    /**
+     * Generate heading.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
     private void generateHeading(CodeNarcAnalysis input, Sink sink, Locale locale) {
         sink.section1();
         printSectionTitle(sink, getCodeNarcMessages(locale).getString("report.codenarc.name"));
@@ -82,6 +125,16 @@ public class CodeNarcReportGenerator implements Localizable {
         sink.section1_();
     }
 
+    /**
+     * Generate summary.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
     private void generateSummary(CodeNarcAnalysis input, Sink sink, Locale locale) {
         sink.section1();
         printSectionTitle(sink, getCodeNarcMessages(locale).getString("report.codenarc.summary"));
@@ -89,6 +142,16 @@ public class CodeNarcReportGenerator implements Localizable {
         sink.section1_();
     }
 
+    /**
+     * Generate package summary.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
     private void generatePackageSummary(CodeNarcAnalysis input, Sink sink, Locale locale) {
         sink.section1();
         printSectionTitle(sink, getCodeNarcMessages(locale).getString("report.codenarc.package_summary"));
@@ -103,6 +166,16 @@ public class CodeNarcReportGenerator implements Localizable {
         sink.section1_();
     }
 
+    /**
+     * Generate file violations.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
     private void generateFileViolations(CodeNarcAnalysis input, Sink sink, Locale locale) {
         sink.section1();
         printSectionTitle(sink, getCodeNarcMessages(locale).getString("report.codenarc.files"));
@@ -122,12 +195,30 @@ public class CodeNarcReportGenerator implements Localizable {
         sink.section1_();
     }
 
+    /**
+     * Print section title.
+     *
+     * @param sink
+     *            the sink
+     * @param title
+     *            the title
+     */
     private void printSectionTitle(Sink sink, String title) {
         sink.sectionTitle1();
         sink.text(title);
         sink.sectionTitle1_();
     }
 
+    /**
+     * Print source directory title.
+     *
+     * @param sink
+     *            the sink
+     * @param sourceDirectory
+     *            the source directory
+     * @param locale
+     *            the locale
+     */
     private void printSourceDirectoryTitle(Sink sink, String sourceDirectory, Locale locale) {
         sink.sectionTitle2();
         sink.text(getCodeNarcMessages(locale).getString("report.codenarc.source_directory") + KEY_VALUE_SEPARATOR);
@@ -137,12 +228,30 @@ public class CodeNarcReportGenerator implements Localizable {
         sink.sectionTitle2_();
     }
 
+    /**
+     * Print sub sub section title.
+     *
+     * @param sink
+     *            the sink
+     * @param title
+     *            the title
+     */
     private void printSubSubSectionTitle(Sink sink, String title) {
         sink.sectionTitle3();
         sink.text(title);
         sink.sectionTitle3_();
     }
 
+    /**
+     * Print key value.
+     *
+     * @param sink
+     *            the sink
+     * @param key
+     *            the key
+     * @param value
+     *            the value
+     */
     private void printKeyValue(Sink sink, String key, String value) {
         sink.paragraph();
         sink.text(key + KEY_VALUE_SEPARATOR);
@@ -152,37 +261,97 @@ public class CodeNarcReportGenerator implements Localizable {
         sink.paragraph_();
     }
 
+    /**
+     * Print paragraph.
+     *
+     * @param sink
+     *            the sink
+     * @param paragraphText
+     *            the paragraph text
+     */
     private void printParagraph(Sink sink, String paragraphText) {
         sink.paragraph();
         sink.text(paragraphText);
         sink.paragraph_();
     }
 
+    /**
+     * Print table.
+     *
+     * @param sink
+     *            the sink
+     * @param renderer
+     *            the renderer
+     * @param elements
+     *            the elements
+     */
     private <T> void printTable(Sink sink, TableRenderer<T> renderer, List<T> elements) {
         renderer.renderTable(sink, elements);
     }
 
+    /**
+     * Print result table.
+     *
+     * @param sink
+     *            the sink
+     * @param renderer
+     *            the renderer
+     * @param root
+     *            the root
+     * @param include
+     *            the include
+     */
     private void printResultTable(Sink sink, TableRenderer<Results> renderer, Results root,
             Predicate<Results> include) {
         renderer.renderTable(sink, renderingCallback -> resultWalker.walk(root, include, renderingCallback));
     }
 
+    /**
+     * Has violations.
+     *
+     * @param input
+     *            the input
+     *
+     * @return true, if successful
+     */
     private boolean hasViolations(CodeNarcAnalysis input) {
         return input.getResults().getNumberOfFilesWithViolations(MAX_PRIORITY, true) > 0;
     }
 
+    /**
+     * To file path.
+     *
+     * @param directory
+     *            the directory
+     * @param file
+     *            the file
+     *
+     * @return the string
+     */
     private String toFilePath(Results directory, Results file) {
         return (StringUtils.isBlank(directory.getPath()) ? "" : directory.getPath() + "/") + file.getPath();
     }
 
+    /**
+     * Is source root.
+     *
+     * @param results
+     *            the results
+     *
+     * @return true, if successful
+     */
     private boolean isSourceRoot(Results results) {
         return results.getPath().isBlank();
     }
 
+    /**
+     * The Class CurrentPackageContext.
+     */
     @Getter
     @Setter
     private static class CurrentPackageContext {
 
+        /** The current package. */
         private Results currentPackage;
     }
 }

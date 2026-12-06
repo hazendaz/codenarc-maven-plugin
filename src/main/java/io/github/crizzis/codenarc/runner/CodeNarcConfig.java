@@ -25,15 +25,23 @@ import lombok.Setter;
 
 import org.apache.maven.model.FileSet;
 
+/**
+ * The Class CodeNarcConfig.
+ */
 @Getter
 @Setter
 @RequiredArgsConstructor
 @Builder
 public class CodeNarcConfig {
 
+    /** The project name. */
     private final String projectName;
+    /** The file sets. */
     private final List<FileSet> fileSets;
+    /** The output file. */
     private final File outputFile;
+    /** The generate xml report. */
     private final boolean generateXmlReport;
+    /** The rule sets. */
     private final List<String> ruleSets;
 }

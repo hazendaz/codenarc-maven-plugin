@@ -24,11 +24,21 @@ import lombok.Getter;
 import org.apache.maven.doxia.sink.Sink;
 import org.codenarc.rule.Violation;
 
+/**
+ * The Class ViolationTableRenderer.
+ */
 class ViolationTableRenderer implements TableRenderer<Violation>, Localizable {
 
+    /** The headers. */
     @Getter
     private final List<String> headers;
 
+    /**
+     * Instantiates a new violation table renderer.
+     *
+     * @param locale
+     *            the locale
+     */
     ViolationTableRenderer(Locale locale) {
         ResourceBundle messages = getCodeNarcMessages(locale);
         this.headers = List.of(messages.getString("report.codenarc.rule_name"),

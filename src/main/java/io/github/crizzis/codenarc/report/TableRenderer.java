@@ -20,8 +20,19 @@ import java.util.function.Consumer;
 
 import org.apache.maven.doxia.sink.Sink;
 
+/**
+ * The Interface TableRenderer.
+ */
 public interface TableRenderer<T> {
 
+    /**
+     * Render table.
+     *
+     * @param sink
+     *            the sink
+     * @param callback
+     *            the callback
+     */
     default void renderTable(Sink sink, Consumer<Consumer<T>> callback) {
         sink.table();
         renderHeader(sink);
@@ -29,10 +40,24 @@ public interface TableRenderer<T> {
         sink.table_();
     }
 
+    /**
+     * Render table.
+     *
+     * @param sink
+     *            the sink
+     * @param elements
+     *            the elements
+     */
     default void renderTable(Sink sink, Iterable<T> elements) {
         renderTable(sink, elements::forEach);
     }
 
+    /**
+     * Render header.
+     *
+     * @param sink
+     *            the sink
+     */
     default void renderHeader(Sink sink) {
         sink.tableRow();
         getHeaders().forEach(header -> {
@@ -43,8 +68,21 @@ public interface TableRenderer<T> {
         sink.tableRow_();
     }
 
+    /**
+     * Gets the headers.
+     *
+     * @return the headers
+     */
     List<String> getHeaders();
 
+    /**
+     * Render row.
+     *
+     * @param sink
+     *            the sink
+     * @param element
+     *            the element
+     */
     default void renderRow(Sink sink, T element) {
         sink.tableRow();
         for (int i = 0; i < getColumnCount(); ++i) {
@@ -55,8 +93,23 @@ public interface TableRenderer<T> {
         sink.tableRow_();
     }
 
+    /**
+     * Render cell.
+     *
+     * @param sink
+     *            the sink
+     * @param element
+     *            the element
+     * @param index
+     *            the index
+     */
     void renderCell(Sink sink, T element, int index);
 
+    /**
+     * Gets the column count.
+     *
+     * @return the column count
+     */
     default int getColumnCount() {
         return getHeaders().size();
     }

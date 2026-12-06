@@ -21,6 +21,9 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
+/**
+ * The Annotation ProjectRoot.
+ */
 @Target(PARAMETER)
 @Retention(RUNTIME)
 public @interface ProjectRoot {

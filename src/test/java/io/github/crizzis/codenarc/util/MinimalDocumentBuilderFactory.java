@@ -20,9 +20,17 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import lombok.SneakyThrows;
 import lombok.experimental.UtilityClass;
 
+/**
+ * The Class MinimalDocumentBuilderFactory.
+ */
 @UtilityClass
 public class MinimalDocumentBuilderFactory {
 
+    /**
+     * New minimal instance.
+     *
+     * @return the document builder factory
+     */
     @SneakyThrows
     public static DocumentBuilderFactory newMinimalInstance() {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();

@@ -29,21 +29,44 @@ import org.codenarc.rule.Rule;
 import org.codenarc.rule.StubRule;
 import org.codenarc.rule.Violation;
 
+/**
+ * The Class ResultsSamples.
+ */
 @UtilityClass
 public final class ResultsSamples {
 
+    /**
+     * Empty results.
+     *
+     * @return the results
+     */
     public static Results emptyResults() {
         return root(0, emptyList());
     }
 
+    /**
+     * Default package single file results.
+     *
+     * @return the results
+     */
     public static Results defaultPackageSingleFileResults() {
         return root(1, List.of(directory("", 1, List.of(sampleApplicationFile()))));
     }
 
+    /**
+     * Default package multiple files results.
+     *
+     * @return the results
+     */
     public static Results defaultPackageMultipleFilesResults() {
         return root(2, List.of(directory("", 2, List.of(sampleMessageITFile(), outgoingMessageITFile()))));
     }
 
+    /**
+     * Regular package multiple files results.
+     *
+     * @return the results
+     */
     public static Results regularPackageMultipleFilesResults() {
         return root(2,
                 List.of(nestedDirectory(
@@ -55,6 +78,11 @@ public final class ResultsSamples {
                         2, List.of(sampleMessageITFile(), outgoingMessageITFile()))));
     }
 
+    /**
+     * Multiple packages results.
+     *
+     * @return the results
+     */
     public static Results multiplePackagesResults() {
         return root(4, List.of(nestedDirectory(List.of("", "com", "com/example"), 4,
                 List.of(sampleApplicationFile(),
@@ -62,6 +90,11 @@ public final class ResultsSamples {
                         directory("com/example/packageonetwo", 1, List.of(messageStoreTestFile()))))));
     }
 
+    /**
+     * Multiple sources results.
+     *
+     * @return the results
+     */
     public static Results multipleSourcesResults() {
         return root(
                 2, List
@@ -72,6 +105,11 @@ public final class ResultsSamples {
                                         1, List.of(outgoingMessageITFile()))));
     }
 
+    /**
+     * Sample application file.
+     *
+     * @return the results
+     */
     private static Results sampleApplicationFile() {
         return file("SampleApplication.groovy",
                 List.of(violation(18, "private TestConsumer testConsumer",
@@ -79,6 +117,11 @@ public final class ResultsSamples {
                         rule("UnusedPrivateField", 2))));
     }
 
+    /**
+     * Sample message it file.
+     *
+     * @return the results
+     */
     private static Results sampleMessageITFile() {
         return file("SampleMessageIT.groovy", List.of(
                 violation(15, "import static javax.mail.Flags.Flag.SEEN",
@@ -92,6 +135,11 @@ public final class ResultsSamples {
                         rule("UnusedPrivateField", 2))));
     }
 
+    /**
+     * Outgoing message it file.
+     *
+     * @return the results
+     */
     private static Results outgoingMessageITFile() {
         return file("OutgoingMessageIT.groovy", List.of(
                 violation(6, "import static com.example.Samples.SAMPLE_CODE",
@@ -102,21 +150,60 @@ public final class ResultsSamples {
                         "Static imports should appear before normal imports", rule("MisorderedStaticImports", 3))));
     }
 
+    /**
+     * Message store test file.
+     *
+     * @return the results
+     */
     private static Results messageStoreTestFile() {
         return file("MessageStoreTest.groovy", List.of(violation(6, "import static com.example.Direction.INCOMING",
                 "Static imports should appear before normal imports", rule("MisorderedStaticImports", 3))));
     }
 
+    /**
+     * Root.
+     *
+     * @param numberOfFiles
+     *            the number of files
+     * @param children
+     *            the children
+     *
+     * @return the results
+     */
     private static Results root(int numberOfFiles, List<Results> children) {
         return directory(null, numberOfFiles, children);
     }
 
+    /**
+     * Directory.
+     *
+     * @param path
+     *            the path
+     * @param numberOfFiles
+     *            the number of files
+     * @param children
+     *            the children
+     *
+     * @return the directory results
+     */
     private static DirectoryResults directory(String path, int numberOfFiles, List<Results> children) {
         DirectoryResults result = new DirectoryResults(path);
         children.forEach(result::addChild);
         return result;
     }
 
+    /**
+     * Nested directory.
+     *
+     * @param paths
+     *            the paths
+     * @param numberOfFiles
+     *            the number of files
+     * @param children
+     *            the children
+     *
+     * @return the results
+     */
     private static Results nestedDirectory(List<String> paths, int numberOfFiles, List<Results> children) {
         DirectoryResults rootDirectory = directory(paths.get(0), numberOfFiles, new ArrayList<>());
         DirectoryResults leafDirectory = rootDirectory;
@@ -129,10 +216,34 @@ public final class ResultsSamples {
         return rootDirectory;
     }
 
+    /**
+     * File.
+     *
+     * @param name
+     *            the name
+     * @param violations
+     *            the violations
+     *
+     * @return the results
+     */
     private static Results file(String name, List<Violation> violations) {
         return new FileResults(name, violations);
     }
 
+    /**
+     * Violation.
+     *
+     * @param lineNumber
+     *            the line number
+     * @param sourceLine
+     *            the source line
+     * @param message
+     *            the message
+     * @param rule
+     *            the rule
+     *
+     * @return the violation
+     */
     private static Violation violation(int lineNumber, String sourceLine, String message, Rule rule) {
         Violation result = new Violation();
         result.setLineNumber(lineNumber);
@@ -142,6 +253,16 @@ public final class ResultsSamples {
         return result;
     }
 
+    /**
+     * Rule.
+     *
+     * @param name
+     *            the name
+     * @param priority
+     *            the priority
+     *
+     * @return the rule
+     */
     private static Rule rule(String name, int priority) {
         StubRule stubRule = new StubRule(priority);
         stubRule.setName(name);

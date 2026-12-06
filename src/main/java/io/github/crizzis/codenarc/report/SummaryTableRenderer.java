@@ -24,15 +24,28 @@ import lombok.Getter;
 import org.apache.maven.doxia.sink.Sink;
 import org.codenarc.results.DirectoryResults;
 
+/**
+ * The Class SummaryTableRenderer.
+ */
 class SummaryTableRenderer implements TableRenderer<DirectoryResults>, Localizable {
 
+    /** The priority one. */
     private static final int PRIORITY_ONE = 1;
+    /** The priority two. */
     private static final int PRIORITY_TWO = 2;
+    /** The priority three. */
     private static final int PRIORITY_THREE = 3;
 
+    /** The headers. */
     @Getter
     private final List<String> headers;
 
+    /**
+     * Instantiates a new summary table renderer.
+     *
+     * @param locale
+     *            the locale
+     */
     SummaryTableRenderer(Locale locale) {
         ResourceBundle messages = getCodeNarcMessages(locale);
         this.headers = List.of(messages.getString("report.codenarc.total_files"),
@@ -48,6 +61,16 @@ class SummaryTableRenderer implements TableRenderer<DirectoryResults>, Localizab
         sink.text(String.valueOf(getValue(element, index)));
     }
 
+    /**
+     * Get value.
+     *
+     * @param element
+     *            the element
+     * @param index
+     *            the index
+     *
+     * @return the int
+     */
     public int getValue(DirectoryResults element, int index) {
         switch (index) {
             case 0:

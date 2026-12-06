@@ -31,14 +31,28 @@ import org.codenarc.rule.Violation;
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
 
+/**
+ * The Class CodeNarcResultsMatcher.
+ */
 @SuppressWarnings("unchecked")
 @RequiredArgsConstructor(access = PRIVATE)
 public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
 
+    /** The expected. */
     private final Results expected;
+    /** The deep mismatch expected. */
     private Results deepMismatchExpected;
+    /** The deep mismatch actual. */
     private Results deepMismatchActual;
 
+    /**
+     * Equal to results.
+     *
+     * @param expected
+     *            the expected
+     *
+     * @return the code narc results matcher
+     */
     public static CodeNarcResultsMatcher equalToResults(Results expected) {
         return new CodeNarcResultsMatcher(expected);
     }
@@ -48,6 +62,16 @@ public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
         return areEqual((Results) actual, expected);
     }
 
+    /**
+     * Are equal.
+     *
+     * @param actual
+     *            the actual
+     * @param expected
+     *            the expected
+     *
+     * @return true, if successful
+     */
     private boolean areEqual(Results actual, Results expected) {
         boolean actualIsFile = actual.isFile();
         boolean expectedIsFile = expected.isFile();
@@ -66,6 +90,16 @@ public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
         return true;
     }
 
+    /**
+     * Are files equal.
+     *
+     * @param actual
+     *            the actual
+     * @param expected
+     *            the expected
+     *
+     * @return true, if successful
+     */
     private boolean areFilesEqual(Results actual, Results expected) {
         if (!actual.getPath().equals(expected.getPath())) {
             recordMismatch(actual, expected);
@@ -78,21 +112,55 @@ public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
         return true;
     }
 
+    /**
+     * Violation comparator.
+     *
+     * @return the comparator
+     */
     private Comparator<Violation> violationComparator() {
         return Comparator.comparing(Violation::getLineNumber).thenComparing(Violation::getMessage)
                 .thenComparing(Violation::getSourceLine).thenComparing(Violation::getRule, ruleComparator());
     }
 
+    /**
+     * Rule comparator.
+     *
+     * @return the comparator
+     */
     private Comparator<Rule> ruleComparator() {
         return Comparator.comparing(Rule::getName).thenComparingInt(Rule::getPriority)
                 .thenComparingInt(Rule::getCompilerPhase);
     }
 
+    /**
+     * Are lists equal.
+     *
+     * @param actual
+     *            the actual
+     * @param expected
+     *            the expected
+     * @param comparator
+     *            the comparator
+     *
+     * @return true, if successful
+     */
     private <T> boolean areListsEqual(List<T> actual, List<T> expected, Comparator<T> comparator) {
         return areListsEqual(actual, expected, (BiPredicate<T, T>) (actualElement,
                 expectedElement) -> comparator.compare(actualElement, expectedElement) == 0);
     }
 
+    /**
+     * Are lists equal.
+     *
+     * @param actual
+     *            the actual
+     * @param expected
+     *            the expected
+     * @param comparisonPredicate
+     *            the comparison predicate
+     *
+     * @return true, if successful
+     */
     private <T> boolean areListsEqual(List<T> actual, List<T> expected, BiPredicate<T, T> comparisonPredicate) {
         Iterator<T> actualIterator = actual.iterator();
         Iterator<T> expectedIterator = expected.iterator();
@@ -104,6 +172,14 @@ public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
         return !actualIterator.hasNext() && !expectedIterator.hasNext();
     }
 
+    /**
+     * Record mismatch.
+     *
+     * @param actual
+     *            the actual
+     * @param expected
+     *            the expected
+     */
     private void recordMismatch(Results actual, Results expected) {
         if (Objects.isNull(deepMismatchExpected) || Objects.isNull(deepMismatchActual)) {
             this.deepMismatchExpected = expected;

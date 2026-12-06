@@ -58,14 +58,30 @@ import org.codenarc.results.Results;
 @Mojo(name = "verify", defaultPhase = VERIFY, requiresDependencyResolution = TEST)
 public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeConfig {
 
+    /** The priority one. */
     private static final int PRIORITY_ONE = 1;
+    /** The priority two. */
     private static final int PRIORITY_TWO = 2;
+    /** The priority three. */
     private static final int PRIORITY_THREE = 3;
 
+    /** The code narc runner factory. */
     private final CodeNarcRunnerFactory codeNarcRunnerFactory;
+    /** The code narc xml parser. */
     private final CodeNarcXmlParser codeNarcXmlParser;
+    /** The compiler integrations. */
     private final Collection<GroovyCompilerPluginIntegration> compilerIntegrations;
 
+    /**
+     * Instantiates a new code narc verify mojo.
+     *
+     * @param codeNarcRunnerFactory
+     *            the code narc runner factory
+     * @param codeNarcXmlParser
+     *            the code narc xml parser
+     * @param compilerIntegrations
+     *            the compiler integrations
+     */
     @Inject
     public CodeNarcVerifyMojo(CodeNarcRunnerFactory codeNarcRunnerFactory, CodeNarcXmlParser codeNarcXmlParser,
             Collection<GroovyCompilerPluginIntegration> compilerIntegrations) {
@@ -180,9 +196,11 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
     @Parameter(defaultValue = "true", property = "codenarc.xmlOutput", required = true)
     boolean xmlOutput;
 
+    /** The project. */
     @Parameter(defaultValue = "${project}", readonly = true)
     private MavenProject project;
 
+    /** The session. */
     @Parameter(defaultValue = "${session}", readonly = true)
     private MavenSession session;
 
@@ -195,6 +213,14 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
         verifyViolationsBelowThreshold(results);
     }
 
+    /**
+     * Obtain code narc results.
+     *
+     * @return the results
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     private Results obtainCodeNarcResults() throws MojoExecutionException {
         if (!isIgnoreExistingReport() && getXmlOutputFile().exists()) {
             return reconstructFromExistingReport();
@@ -203,6 +229,14 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
         }
     }
 
+    /**
+     * Reconstruct from existing report.
+     *
+     * @return the results
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     private Results reconstructFromExistingReport() throws MojoExecutionException {
         File outputFile = getXmlOutputFile();
         try {
@@ -218,16 +252,37 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
         }
     }
 
+    /**
+     * Obtain code narc runner.
+     *
+     * @return the code narc runner
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     private CodeNarcRunner obtainCodeNarcRunner() throws MojoExecutionException {
         CodeNarcConfig config = CodeNarcConfig.builder().projectName(project.getName()).outputFile(getXmlOutputFile())
                 .fileSets(resolveFileSets()).ruleSets(resolveRuleSets()).generateXmlReport(isXmlOutput()).build();
         return codeNarcRunnerFactory.newCodeNarcRunner(config);
     }
 
+    /**
+     * Gets the xml output file.
+     *
+     * @return the xml output file
+     */
     private File getXmlOutputFile() {
         return new File(getXmlOutputDirectory(), "CodeNarc.xml");
     }
 
+    /**
+     * Resolve rule sets.
+     *
+     * @return the list
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     private List<String> resolveRuleSets() throws MojoExecutionException {
         List<String> rulesets = Stream.concat(safeToStream(getDefaultRuleSets()),
                 Arrays.stream(getAdditionalRuleSetUrls()).map(Object::toString)).collect(Collectors.toList());
@@ -235,6 +290,14 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
         return rulesets;
     }
 
+    /**
+     * Gets the additional rule set urls.
+     *
+     * @return the additional rule set urls
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     private URL[] getAdditionalRuleSetUrls() throws MojoExecutionException {
         try {
             return FileUtils.toURLs(getAdditionalRuleSets());
@@ -244,10 +307,23 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
         }
     }
 
+    /**
+     * Safe to stream.
+     *
+     * @param collection
+     *            the collection
+     *
+     * @return the stream
+     */
     private <T> Stream<T> safeToStream(Collection<T> collection) {
         return Optional.ofNullable(collection).stream().flatMap(Collection::stream);
     }
 
+    /**
+     * Resolve file sets.
+     *
+     * @return the list
+     */
     private List<FileSet> resolveFileSets() {
         List<FileSet> fileSets = FileSetResolver.builder().project(project).session(session)
                 .pluginIntegrations(getCompilerIntegrations()).scopeConfig(this).resolveFileSets();
@@ -256,6 +332,11 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
         return fileSets;
     }
 
+    /**
+     * Should run.
+     *
+     * @return true, if successful
+     */
     private boolean shouldRun() {
         if (isSkip()) {
             getLog().info("Plugin execution skipped");
@@ -264,12 +345,34 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
         return true;
     }
 
+    /**
+     * Verify violations below threshold.
+     *
+     * @param results
+     *            the results
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     */
     private void verifyViolationsBelowThreshold(Results results) throws MojoFailureException {
         verifyViolationsBelowThreshold(results, PRIORITY_ONE, getMaxPriority1Violations());
         verifyViolationsBelowThreshold(results, PRIORITY_TWO, getMaxPriority2Violations());
         verifyViolationsBelowThreshold(results, PRIORITY_THREE, getMaxPriority3Violations());
     }
 
+    /**
+     * Verify violations below threshold.
+     *
+     * @param results
+     *            the results
+     * @param priority
+     *            the priority
+     * @param threshold
+     *            the threshold
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     */
     private void verifyViolationsBelowThreshold(Results results, int priority, int threshold)
             throws MojoFailureException {
         int actualViolations = results.getNumberOfViolationsWithPriority(priority, true);
@@ -280,6 +383,17 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
         }
     }
 
+    /**
+     * Try execute check.
+     *
+     * @param runner
+     *            the runner
+     *
+     * @return the results
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     private Results tryExecuteCheck(CodeNarcRunner runner) throws MojoExecutionException {
         try {
             getLog().info("Executing CodeNarc analysis");

@@ -39,16 +39,38 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
+/**
+ * The Class VerifyGoalIT.
+ */
 @DisplayNameGeneration(Phrasify.class)
 class VerifyGoalIT {
 
+    /** The xml factory. */
     private static final DocumentBuilderFactory XML_FACTORY = MinimalDocumentBuilderFactory.newMinimalInstance();;
 
+    /** The xml builder. */
     private DocumentBuilder xmlBuilder = XML_FACTORY.newDocumentBuilder();
 
+    /**
+     * Instantiates a new verify goal it.
+     *
+     * @throws ParserConfigurationException
+     *             the parser configuration exception
+     */
     VerifyGoalIT() throws ParserConfigurationException {
     }
 
+    /**
+     * Verify minimal config should succeed.
+     *
+     * @param verifier
+     *            the verifier
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/verify-minimal-config-no-violations")
     void verifyMinimalConfig_shouldSucceed(Verifier verifier, @ProjectRoot File projectRoot) throws Exception {
         // when
@@ -62,6 +84,17 @@ class VerifyGoalIT {
         verifier.verifyErrorFreeLog();
     }
 
+    /**
+     * Verify minimal config should fail when violations above threshold.
+     *
+     * @param verifier
+     *            the verifier
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/verify-minimal-config-violations-above-threshold")
     void verifyMinimalConfig_shouldFail_whenViolationsAboveThreshold(Verifier verifier, @ProjectRoot File projectRoot)
             throws Exception {
@@ -77,6 +110,17 @@ class VerifyGoalIT {
         assertThat(codeNarcReport, includesSourceDirectory(1, "src/main/groovy"));
     }
 
+    /**
+     * Verify custom config should respect custom settings.
+     *
+     * @param verifier
+     *            the verifier
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/verify-custom-config")
     void verifyCustomConfig_shouldRespectCustomSettings(Verifier verifier, @ProjectRoot File projectRoot)
             throws Exception {
@@ -97,6 +141,15 @@ class VerifyGoalIT {
         assertThat(codeNarcReport, not(includesFile("TestClassWithSomeMoreViolationsExcluded.groovy")));
     }
 
+    /**
+     * Verify custom config should not run when execution skipped.
+     *
+     * @param verifier
+     *            the verifier
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/verify-custom-config")
     void verifyCustomConfig_shouldNotRun_whenExecutionSkipped(Verifier verifier) throws Exception {
         // given
@@ -111,6 +164,17 @@ class VerifyGoalIT {
         verifier.verifyFileNotPresent("target/reports/CodeNarc.xml");
     }
 
+    /**
+     * Verify preexisting report should consume preexisting report correctly.
+     *
+     * @param verifier
+     *            the verifier
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/verify-preexisting-report")
     void verifyPreexistingReport_shouldConsumePreexistingReportCorrectly(Verifier verifier,
             @ProjectRoot File projectRoot) throws Exception {
@@ -129,18 +193,59 @@ class VerifyGoalIT {
         verifier.verifyTextInLog("totalPriority2Violations exceeded threshold of 3 errors with 5");
     }
 
+    /**
+     * Includes source directory.
+     *
+     * @param index
+     *            the index
+     * @param sourceDirectory
+     *            the source directory
+     *
+     * @return the matcher
+     */
     private Matcher<Node> includesSourceDirectory(int index, String sourceDirectory) {
         return hasXPath("/CodeNarc/Project/SourceDirectory[" + index + "]", equalTo(sourceDirectory));
     }
 
+    /**
+     * Has project name.
+     *
+     * @param projectName
+     *            the project name
+     *
+     * @return the matcher
+     */
     private Matcher<Node> hasProjectName(String projectName) {
         return hasXPath("/CodeNarc/Project/@title", equalTo(projectName));
     }
 
+    /**
+     * Includes file.
+     *
+     * @param filename
+     *            the filename
+     *
+     * @return the matcher
+     */
     private Matcher<Node> includesFile(String filename) {
         return hasXPath("/CodeNarc/Package/File[@name='" + filename + "']");
     }
 
+    /**
+     * Parse xml.
+     *
+     * @param parent
+     *            the parent
+     * @param path
+     *            the path
+     *
+     * @return the document
+     *
+     * @throws SAXException
+     *             the sax exception
+     * @throws IOException
+     *             the io exception
+     */
     private Document parseXml(File parent, String path) throws SAXException, IOException {
         return xmlBuilder.parse(new File(parent, path));
     }

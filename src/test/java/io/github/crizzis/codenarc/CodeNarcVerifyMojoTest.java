@@ -57,19 +57,32 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
+/**
+ * The Class CodeNarcVerifyMojoTest.
+ */
 @DisplayNameGeneration(Phrasify.class)
 class CodeNarcVerifyMojoTest {
 
+    /** The project name. */
     private static final String PROJECT_NAME = "example_project";
 
+    /** The code narc runner factory. */
     private CodeNarcRunnerFactory codeNarcRunnerFactory = mock(CodeNarcRunnerFactory.class);
+    /** The code narc runner. */
     private CodeNarcRunner codeNarcRunner = mock(CodeNarcRunner.class);
+    /** The code narc xml parser. */
     private CodeNarcXmlParser codeNarcXmlParser = mock(CodeNarcXmlParser.class);
+    /** The compiler plugin integration. */
     private GroovyCompilerPluginIntegration compilerPluginIntegration = mock(GroovyCompilerPluginIntegration.class);
+    /** The mojo. */
     private CodeNarcVerifyMojo mojo = initializeMojo();
 
+    /** The config. */
     private ArgumentCaptor<CodeNarcConfig> config = ArgumentCaptor.forClass(CodeNarcConfig.class);
 
+    /**
+     * Setup.
+     */
     @BeforeEach
     void setup() {
         when(codeNarcRunnerFactory.newCodeNarcRunner(config.capture())).thenReturn(codeNarcRunner);
@@ -78,6 +91,14 @@ class CodeNarcVerifyMojoTest {
         mockViolations(0, 0, 0);
     }
 
+    /**
+     * Execute should not run when skip is true.
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @Test
     void execute_shouldNotRun_whenSkipIsTrue() throws MojoFailureException, MojoExecutionException {
         // given
@@ -90,6 +111,12 @@ class CodeNarcVerifyMojoTest {
         verify(codeNarcRunner, never()).execute();
     }
 
+    /**
+     * Execute should rely on pre existing analysis when ignore existing report is false.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void execute_shouldRelyOnPreExistingAnalysis_whenIgnoreExistingReportIsFalse() throws Exception {
         // given
@@ -104,6 +131,12 @@ class CodeNarcVerifyMojoTest {
         assertThrows(MojoFailureException.class, () -> mojo.execute());
     }
 
+    /**
+     * Execute should perform analysis when ignore existing report is true.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void execute_shouldPerformAnalysis_whenIgnoreExistingReportIsTrue() throws Exception {
         // given
@@ -116,6 +149,9 @@ class CodeNarcVerifyMojoTest {
         assertThrows(MojoFailureException.class, () -> mojo.execute());
     }
 
+    /**
+     * Execute should perform analysis when ignore existing report is false but file not exists.
+     */
     @Test
     void execute_shouldPerformAnalysis_whenIgnoreExistingReportIsFalseButFileNotExists() {
         // given
@@ -127,6 +163,9 @@ class CodeNarcVerifyMojoTest {
         assertThrows(MojoFailureException.class, () -> mojo.execute());
     }
 
+    /**
+     * Execute should not fail execution when priority violations ignored.
+     */
     @Test
     void execute_shouldNotFailExecution_whenPriorityViolationsIgnored() {
         // given
@@ -139,6 +178,22 @@ class CodeNarcVerifyMojoTest {
         assertDoesNotThrow(() -> mojo.execute());
     }
 
+    /**
+     * Execute should not fail execution when number of violations below threshold.
+     *
+     * @param maxPriority1Violations
+     *            the max priority1 violations
+     * @param maxPriority2Violations
+     *            the max priority2 violations
+     * @param maxPriority3Violations
+     *            the max priority3 violations
+     * @param actualPriority1Violations
+     *            the actual priority1 violations
+     * @param actualPriority2Violations
+     *            the actual priority2 violations
+     * @param actualPriority3Violations
+     *            the actual priority3 violations
+     */
     @ParameterizedTest
     @MethodSource
     void execute_shouldNotFailExecution_whenNumberOfViolationsBelowThreshold(int maxPriority1Violations,
@@ -154,12 +209,33 @@ class CodeNarcVerifyMojoTest {
         assertDoesNotThrow(() -> mojo.execute());
     }
 
+    /**
+     * Execute should not fail execution when number of violations below threshold.
+     *
+     * @return the stream
+     */
     static Stream<Arguments> execute_shouldNotFailExecution_whenNumberOfViolationsBelowThreshold() {
         return Stream.of(arguments(0, 0, 0, 0, 0, 0), arguments(0, -1, -1, 0, 0, 0), arguments(3, -1, -1, 2, 4, 4),
                 arguments(-1, 3, -1, 4, 2, 4), arguments(-1, -1, 3, 4, 4, 2), arguments(2, 4, 3, 0, 0, 0),
                 arguments(2, 4, 3, 1, 3, 2), arguments(2, 4, 3, 2, 4, 3));
     }
 
+    /**
+     * Execute should fail execution when number of violations above threshold.
+     *
+     * @param maxPriority1Violations
+     *            the max priority1 violations
+     * @param maxPriority2Violations
+     *            the max priority2 violations
+     * @param maxPriority3Violations
+     *            the max priority3 violations
+     * @param actualPriority1Violations
+     *            the actual priority1 violations
+     * @param actualPriority2Violations
+     *            the actual priority2 violations
+     * @param actualPriority3Violations
+     *            the actual priority3 violations
+     */
     @ParameterizedTest
     @MethodSource
     void execute_shouldFailExecution_whenNumberOfViolationsAboveThreshold(int maxPriority1Violations,
@@ -175,11 +251,19 @@ class CodeNarcVerifyMojoTest {
         assertThrows(MojoFailureException.class, () -> mojo.execute());
     }
 
+    /**
+     * Execute should fail execution when number of violations above threshold.
+     *
+     * @return the stream
+     */
     static Stream<Arguments> execute_shouldFailExecution_whenNumberOfViolationsAboveThreshold() {
         return Stream.of(arguments(0, -1, -1, 1, 0, 0), arguments(3, -1, -1, 5, 4, 4), arguments(-1, 3, -1, 4, 5, 4),
                 arguments(-1, -1, 3, 4, 4, 4), arguments(2, 4, 3, 3, 5, 4));
     }
 
+    /**
+     * Execute should forward all errors from code narc runner.
+     */
     @Test
     void execute_shouldForwardAllErrorsFromCodeNarcRunner() {
         // given
@@ -191,6 +275,14 @@ class CodeNarcVerifyMojoTest {
         assertEquals(executionException.getCause(), codeNarcException);
     }
 
+    /**
+     * Execute should configure project title correctly.
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @Test
     void execute_shouldConfigureProjectTitleCorrectly() throws MojoFailureException, MojoExecutionException {
         // when
@@ -200,6 +292,14 @@ class CodeNarcVerifyMojoTest {
         assertEquals(config.getValue().getProjectName(), PROJECT_NAME);
     }
 
+    /**
+     * Execute should configure output directory correctly.
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @Test
     void execute_shouldConfigureOutputDirectoryCorrectly() throws MojoFailureException, MojoExecutionException {
         // given
@@ -212,6 +312,21 @@ class CodeNarcVerifyMojoTest {
         assertEquals(config.getValue().getOutputFile(), new File("output/CodeNarc.xml"));
     }
 
+    /**
+     * Execute should configure sources correctly when sources provided.
+     *
+     * @param sources
+     *            the sources
+     * @param excludes
+     *            the excludes
+     * @param expected
+     *            the expected
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @ParameterizedTest
     @MethodSource("sourceConfigurationTestCases")
     void execute_shouldConfigureSourcesCorrectly_whenSourcesProvided(List<FileSet> sources, List<String> excludes,
@@ -229,6 +344,21 @@ class CodeNarcVerifyMojoTest {
         assertThat(actual, equalToFileSets(expected));
     }
 
+    /**
+     * Execute should configure test sources correctly when test sources provided.
+     *
+     * @param sources
+     *            the sources
+     * @param excludes
+     *            the excludes
+     * @param expected
+     *            the expected
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @ParameterizedTest
     @MethodSource("sourceConfigurationTestCases")
     void execute_shouldConfigureTestSourcesCorrectly_whenTestSourcesProvided(List<FileSet> sources,
@@ -246,6 +376,11 @@ class CodeNarcVerifyMojoTest {
         assertThat(actual, equalToFileSets(expected));
     }
 
+    /**
+     * Source configuration test cases.
+     *
+     * @return the stream
+     */
     static Stream<Arguments> sourceConfigurationTestCases() {
         return Stream.of(
                 arguments(List.of(fileSet("src/main/groovy-sources", emptyList(), emptyList())), emptyList(),
@@ -269,6 +404,16 @@ class CodeNarcVerifyMojoTest {
                                 List.of("**/*IT.groovy", "**/*IT2.groovy")))));
     }
 
+    /**
+     * Execute should configure sources correctly when sources resolved from groovy compiler plugin.
+     *
+     * @throws IOException
+     *             the io exception
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @Test
     void execute_shouldConfigureSourcesCorrectly_whenSourcesResolvedFromGroovyCompilerPlugin()
             throws IOException, MojoFailureException, MojoExecutionException {
@@ -290,6 +435,21 @@ class CodeNarcVerifyMojoTest {
                         fileSet("src/groovy-test", List.of("**/*.groovy"), List.of("**/*IT.groovy")))));
     }
 
+    /**
+     * Execute should configure sources correctly when source defaults and include flag configs.
+     *
+     * @param includeMain
+     *            the include main
+     * @param includeTests
+     *            the include tests
+     * @param expected
+     *            the expected
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @ParameterizedTest
     @MethodSource
     void execute_shouldConfigureSourcesCorrectly_whenSourceDefaultsAndIncludeFlagConfigs(boolean includeMain,
@@ -306,6 +466,11 @@ class CodeNarcVerifyMojoTest {
         assertThat(actual, equalToFileSets(expected));
     }
 
+    /**
+     * Execute should configure sources correctly when source defaults and include flag configs.
+     *
+     * @return the stream
+     */
     static Stream<Arguments> execute_shouldConfigureSourcesCorrectly_whenSourceDefaultsAndIncludeFlagConfigs() {
         return Stream.of(arguments(false, false, emptyList()),
                 arguments(true, false, List.of(fileSet("src/main/groovy", List.of("**/*.groovy"), emptyList()))),
@@ -314,6 +479,14 @@ class CodeNarcVerifyMojoTest {
                         fileSet("src/test/groovy", List.of("**/*.groovy"), emptyList()))));
     }
 
+    /**
+     * Execute should use defult rule sets when no customization.
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @Test
     void execute_shouldUseDefultRuleSets_whenNoCustomization() throws MojoFailureException, MojoExecutionException {
         // when
@@ -325,6 +498,14 @@ class CodeNarcVerifyMojoTest {
                 containsInAnyOrder("rulesets/basic.xml", "rulesets/exceptions.xml", "rulesets/imports.xml"));
     }
 
+    /**
+     * Execute should configure rule sets correctly when rule set settings customized.
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @Test
     void execute_shouldConfigureRuleSetsCorrectly_whenRuleSetSettingsCustomized()
             throws MojoFailureException, MojoExecutionException {
@@ -344,6 +525,17 @@ class CodeNarcVerifyMojoTest {
 
     }
 
+    /**
+     * Execute should only generate xml report when requested.
+     *
+     * @param shouldGenerateXmlReport
+     *            the should generate xml report
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
     void execute_shouldOnlyGenerateXmlReportWhenRequested(boolean shouldGenerateXmlReport)
@@ -358,6 +550,11 @@ class CodeNarcVerifyMojoTest {
         assertEquals(config.getValue().isGenerateXmlReport(), shouldGenerateXmlReport);
     }
 
+    /**
+     * Initialize mojo.
+     *
+     * @return the code narc verify mojo
+     */
     private CodeNarcVerifyMojo initializeMojo() {
         CodeNarcVerifyMojo mojo = new CodeNarcVerifyMojo(codeNarcRunnerFactory, codeNarcXmlParser,
                 List.of(compilerPluginIntegration));
@@ -369,10 +566,30 @@ class CodeNarcVerifyMojoTest {
         return mojo;
     }
 
+    /**
+     * Resource.
+     *
+     * @param name
+     *            the name
+     *
+     * @return the url
+     */
     private static URL resource(String name) {
         return CodeNarcVerifyMojo.class.getClassLoader().getResource(name);
     }
 
+    /**
+     * File set.
+     *
+     * @param directory
+     *            the directory
+     * @param includes
+     *            the includes
+     * @param excludes
+     *            the excludes
+     *
+     * @return the file set
+     */
     private static FileSet fileSet(String directory, List<String> includes, List<String> excludes) {
         FileSet fileSet = new FileSet();
         fileSet.setDirectory(directory);
@@ -381,12 +598,34 @@ class CodeNarcVerifyMojoTest {
         return fileSet;
     }
 
+    /**
+     * Mock violations.
+     *
+     * @param priorityOne
+     *            the priority one
+     * @param priorityTwo
+     *            the priority two
+     * @param priorityThree
+     *            the priority three
+     */
     private void mockViolations(int priorityOne, int priorityTwo, int priorityThree) {
         reset(codeNarcRunner);
         Results results = resultsWithViolationCounts(priorityOne, priorityTwo, priorityThree);
         when(codeNarcRunner.execute()).thenReturn(results);
     }
 
+    /**
+     * Results with violation counts.
+     *
+     * @param priorityOne
+     *            the priority one
+     * @param priorityTwo
+     *            the priority two
+     * @param priorityThree
+     *            the priority three
+     *
+     * @return the results
+     */
     private Results resultsWithViolationCounts(int priorityOne, int priorityTwo, int priorityThree) {
         Results results = mock(Results.class);
         when(results.getNumberOfViolationsWithPriority(1, true)).thenReturn(priorityOne);
@@ -395,17 +634,45 @@ class CodeNarcVerifyMojoTest {
         return results;
     }
 
+    /**
+     * Equal to file sets.
+     *
+     * @param expected
+     *            the expected
+     *
+     * @return the matcher
+     */
     private Matcher<Iterable<? extends FileSet>> equalToFileSets(List<FileSet> expected) {
         return expected.isEmpty() ? emptyIterable()
                 : contains(expected.stream().map(this::equalToFileSet).collect(Collectors.toList()));
     }
 
+    /**
+     * Equal to file set.
+     *
+     * @param expected
+     *            the expected
+     *
+     * @return the matcher
+     */
     private Matcher<FileSet> equalToFileSet(FileSet expected) {
         return Matchers.allOf(hasProperty("directory", equalTo(expected.getDirectory())),
                 hasProperty("includes", equalTo(expected.getIncludes())),
                 hasProperty("excludes", equalTo(expected.getExcludes())));
     }
 
+    /**
+     * Analysis with violation counts.
+     *
+     * @param priorityOne
+     *            the priority one
+     * @param priorityTwo
+     *            the priority two
+     * @param priorityThree
+     *            the priority three
+     *
+     * @return the code narc analysis
+     */
     private CodeNarcAnalysis analysisWithViolationCounts(int priorityOne, int priorityTwo, int priorityThree) {
         CodeNarcAnalysis analysis = new CodeNarcAnalysis();
         analysis.setResults(resultsWithViolationCounts(priorityOne, priorityTwo, priorityThree));

@@ -21,8 +21,12 @@ import java.lang.reflect.Method;
 
 import org.junit.jupiter.api.DisplayNameGenerator;
 
+/**
+ * The Class Phrasify.
+ */
 public class Phrasify implements DisplayNameGenerator {
 
+    /** The wrapped. */
     private final Standard wrapped = new Standard();
 
     @Override
@@ -44,10 +48,26 @@ public class Phrasify implements DisplayNameGenerator {
         return displayName;
     }
 
+    /**
+     * Has parameters.
+     *
+     * @param testMethod
+     *            the test method
+     *
+     * @return true, if successful
+     */
     private boolean hasParameters(Method testMethod) {
         return testMethod.getParameterCount() > 0;
     }
 
+    /**
+     * Phrasify.
+     *
+     * @param input
+     *            the input
+     *
+     * @return the string
+     */
     private String phrasify(String input) {
         return input.replaceAll("([A-Z]+)([A-Z][a-z])", "$1 $2").replaceAll("([a-z])([A-Z])", "$1 $2")
                 .replaceAll("_", " ").toLowerCase();

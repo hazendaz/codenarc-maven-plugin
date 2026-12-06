@@ -38,17 +38,39 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
+/**
+ * The Class CodeNarcGoalIT.
+ */
 @DefaultLocale("en-US")
 @DisplayNameGeneration(Phrasify.class)
 public class CodeNarcGoalIT {
 
+    /** The xml factory. */
     private static final DocumentBuilderFactory XML_FACTORY = MinimalDocumentBuilderFactory.newMinimalInstance();
 
+    /** The xml builder. */
     private DocumentBuilder xmlBuilder = XML_FACTORY.newDocumentBuilder();
 
+    /**
+     * Instantiates a new code narc goal it.
+     *
+     * @throws ParserConfigurationException
+     *             the parser configuration exception
+     */
     public CodeNarcGoalIT() throws ParserConfigurationException {
     }
 
+    /**
+     * Codenarc minimal config should succeed.
+     *
+     * @param verifier
+     *            the verifier
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/codenarc-minimal-config")
     void codenarcMinimalConfig_shouldSucceed(Verifier verifier, @ProjectRoot File projectRoot) throws Exception {
         // when
@@ -71,6 +93,17 @@ public class CodeNarcGoalIT {
                 "EmptyIfStatement"));
     }
 
+    /**
+     * Codenarc custom config should succeed.
+     *
+     * @param verifier
+     *            the verifier
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/codenarc-custom-config")
     void codenarcCustomConfig_shouldSucceed(Verifier verifier, @ProjectRoot File projectRoot) throws Exception {
         // when
@@ -90,20 +123,63 @@ public class CodeNarcGoalIT {
                         "DeadCode")));
     }
 
+    /**
+     * Has source directory.
+     *
+     * @param sourceDirectoryPath
+     *            the source directory path
+     *
+     * @return the matcher
+     */
     private Matcher<Node> hasSourceDirectory(String sourceDirectoryPath) {
         return hasXPath("//h3[text() = 'Source Directory: ']/i[text() = '" + sourceDirectoryPath + "']");
     }
 
+    /**
+     * Has section.
+     *
+     * @param sectionIndex
+     *            the section index
+     * @param caption
+     *            the caption
+     *
+     * @return the matcher
+     */
     private Matcher<Node> hasSection(int sectionIndex, String caption) {
         return hasXPath("//div[@id='contentBox']/*[@class='section'][" + sectionIndex + "]/h2/text()",
                 equalTo(caption));
     }
 
+    /**
+     * Has file violation.
+     *
+     * @param fileName
+     *            the file name
+     * @param violation
+     *            the violation
+     *
+     * @return the matcher
+     */
     private Matcher<Node> hasFileViolation(final String fileName, final String violation) {
         return hasXPath(
                 "//h4[text() = '" + fileName + "']/following-sibling::table[1]/tr/td[text() = '" + violation + "']");
     }
 
+    /**
+     * Parse xml.
+     *
+     * @param parent
+     *            the parent
+     * @param path
+     *            the path
+     *
+     * @return the document
+     *
+     * @throws SAXException
+     *             the sax exception
+     * @throws IOException
+     *             the io exception
+     */
     private Document parseXml(File parent, String path) throws SAXException, IOException {
         return xmlBuilder.parse(new File(parent, path));
     }

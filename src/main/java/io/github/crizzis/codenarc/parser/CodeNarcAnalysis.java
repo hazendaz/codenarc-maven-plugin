@@ -24,17 +24,31 @@ import lombok.ToString;
 
 import org.codenarc.results.Results;
 
+/**
+ * The Class CodeNarcAnalysis.
+ */
 @Getter
 @Setter
 @ToString
 public class CodeNarcAnalysis {
 
+    /** The code narc version. */
     private String codeNarcVersion;
+    /** The project title. */
     private String projectTitle;
+    /** The report timestamp. */
     private String reportTimestamp; // no reliable way of Locale-sensitive parsing
+    /** The results. */
     private Results results;
+    /** The source directories. */
     private List<String> sourceDirectories = new ArrayList<>();
 
+    /**
+     * Add source directory.
+     *
+     * @param sourceDirectory
+     *            the source directory
+     */
     public void addSourceDirectory(String sourceDirectory) {
         sourceDirectories.add(sourceDirectory);
     }

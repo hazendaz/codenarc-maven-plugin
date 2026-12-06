@@ -17,6 +17,9 @@ package io.github.crizzis.codenarc.report;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * The Enum ReportElements.
+ */
 @RequiredArgsConstructor
 public enum ReportElements {
     TITLE("//head/title"), GENERAL_INFO_SECTION_TITLE("//body/section1[1]/sectionTitle1/text()"),
@@ -45,8 +48,14 @@ public enum ReportElements {
     FILES_LINE_HEADER("//body/section1[4]/table//tableHeaderCell[3]/text()"),
     FILES_SOURCE_LINE_MESSAGE_HEADER("//body/section1[4]/table//tableHeaderCell[4]/text()");
 
+    /** The xpath. */
     private final String xpath;
 
+    /**
+     * Path.
+     *
+     * @return the string
+     */
     public String path() {
         return xpath;
     }

@@ -37,12 +37,27 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+/**
+ * The Class CodeNarcXmlParserTest.
+ */
 @DefaultLocale("en-US")
 @DisplayNameGeneration(Phrasify.class)
 class CodeNarcXmlParserTest {
 
+    /** The parser. */
     private CodeNarcXmlParser parser = new CodeNarcXmlParser();
 
+    /**
+     * Should build correct results when valid xml input.
+     *
+     * @param fileName
+     *            the file name
+     * @param expected
+     *            the expected
+     *
+     * @throws Exception
+     *             the exception
+     */
     @ParameterizedTest(name = "should build correct results for {0}")
     @MethodSource
     void shouldBuildCorrectResults_whenValidXmlInput(String fileName, Results expected) throws Exception {
@@ -53,6 +68,11 @@ class CodeNarcXmlParserTest {
         MatcherAssert.assertThat(results, equalToResults(expected));
     }
 
+    /**
+     * Should build correct results when valid xml input.
+     *
+     * @return the stream
+     */
     static Stream<Arguments> shouldBuildCorrectResults_whenValidXmlInput() {
         return Stream.of(arguments("sample/codenarc-empty.xml", emptyResults()),
                 arguments("sample/codenarc-default-package-single-file.xml", defaultPackageSingleFileResults()),
@@ -62,6 +82,12 @@ class CodeNarcXmlParserTest {
                 arguments("sample/codenarc-multiple-sources.xml", multipleSourcesResults()));
     }
 
+    /**
+     * Should read correct timestamp sources project title and code narc version when valid xml input.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void shouldReadCorrectTimestampSourcesProjectTitleAndCodeNarcVersion_whenValidXmlInput() throws Exception {
         // when
@@ -74,6 +100,14 @@ class CodeNarcXmlParserTest {
         assertThat(analysis.getSourceDirectories(), contains("src/main/groovy", "src/test/groovy"));
     }
 
+    /**
+     * Resource.
+     *
+     * @param name
+     *            the name
+     *
+     * @return the url
+     */
     private static URL resource(String name) {
         return CodeNarcXmlParserTest.class.getClassLoader().getResource(name);
     }

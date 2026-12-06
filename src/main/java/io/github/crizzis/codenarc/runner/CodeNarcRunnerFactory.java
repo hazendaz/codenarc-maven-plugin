@@ -30,6 +30,14 @@ import org.codenarc.report.XmlReportWriter;
 @Singleton
 public class CodeNarcRunnerFactory {
 
+    /**
+     * New code narc runner.
+     *
+     * @param config
+     *            the config
+     *
+     * @return the code narc runner
+     */
     public CodeNarcRunner newCodeNarcRunner(CodeNarcConfig config) {
         CodeNarcRunner runner = new CodeNarcRunner();
         runner.setRuleSetFiles(joinedRuleSets(config));
@@ -40,6 +48,14 @@ public class CodeNarcRunnerFactory {
         return runner;
     }
 
+    /**
+     * Configure xml output.
+     *
+     * @param config
+     *            the config
+     * @param runner
+     *            the runner
+     */
     private void configureXmlOutput(CodeNarcConfig config, CodeNarcRunner runner) {
         XmlReportWriter xmlReportWriter = new XmlReportWriter();
         xmlReportWriter.setTitle(config.getProjectName());
@@ -47,6 +63,14 @@ public class CodeNarcRunnerFactory {
         runner.setReportWriters(List.of(xmlReportWriter));
     }
 
+    /**
+     * Joined rule sets.
+     *
+     * @param config
+     *            the config
+     *
+     * @return the string
+     */
     private String joinedRuleSets(CodeNarcConfig config) {
         return String.join(",", config.getRuleSets());
     }

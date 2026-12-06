@@ -25,17 +25,31 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.doxia.sink.Sink;
 import org.codenarc.results.Results;
 
+/**
+ * The Class PackageSummaryTableRenderer.
+ */
 class PackageSummaryTableRenderer implements TableRenderer<Results>, Localizable {
 
+    /** The priority one. */
     private static final int PRIORITY_ONE = 1;
+    /** The priority two. */
     private static final int PRIORITY_TWO = 2;
+    /** The priority three. */
     private static final int PRIORITY_THREE = 3;
 
+    /** The default package name. */
     private final String defaultPackageName;
 
+    /** The headers. */
     @Getter
     private final List<String> headers;
 
+    /**
+     * Instantiates a new package summary table renderer.
+     *
+     * @param locale
+     *            the locale
+     */
     PackageSummaryTableRenderer(Locale locale) {
         ResourceBundle messages = getCodeNarcMessages(locale);
         this.defaultPackageName = messages.getString("report.codenarc.default_package");
@@ -73,6 +87,14 @@ class PackageSummaryTableRenderer implements TableRenderer<Results>, Localizable
         }
     }
 
+    /**
+     * Get package name.
+     *
+     * @param element
+     *            the element
+     *
+     * @return the string
+     */
     private String getPackageName(Results element) {
         return StringUtils.isBlank(element.getPath()) ? defaultPackageName : element.getPath().replace("/", ".");
     }

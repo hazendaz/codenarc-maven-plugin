@@ -30,14 +30,29 @@ import org.codenarc.results.Results;
 @SuppressWarnings("unchecked")
 class ResultWalker {
 
+    /** The files. */
     static final Predicate<Results> FILES = Results::isFile;
+    /** The directories. */
     static final Predicate<Results> DIRECTORIES = Predicate.not(FILES);
+    /** The source roots. */
     static final Predicate<Results> SOURCE_ROOTS = DIRECTORIES
             .and(results -> Objects.nonNull(results.getPath()) && results.getPath().isBlank());
+    /** The directories with files. */
     static final Predicate<Results> DIRECTORIES_WITH_FILES = results -> results.getChildren().stream().anyMatch(FILES);
 
+    /** The to visit. */
     private final Deque<Results> toVisit = new ArrayDeque<>();
 
+    /**
+     * Walk.
+     *
+     * @param results
+     *            the results
+     * @param filter
+     *            the filter
+     * @param action
+     *            the action
+     */
     void walk(Results results, Predicate<Results> filter, Consumer<Results> action) {
         if (filter.test(results)) {
             action.accept(results);

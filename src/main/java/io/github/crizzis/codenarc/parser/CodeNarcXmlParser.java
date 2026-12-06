@@ -49,8 +49,20 @@ import lombok.RequiredArgsConstructor;
 @Singleton
 public class CodeNarcXmlParser {
 
+    /** The factory. */
     private static final XMLInputFactory FACTORY = XMLInputFactory.newInstance();
 
+    /**
+     * Parse.
+     *
+     * @param xmlReport
+     *            the xml report
+     *
+     * @return the code narc analysis
+     *
+     * @throws XmlParserException
+     *             the xml parser exception
+     */
     public CodeNarcAnalysis parse(File xmlReport) throws XmlParserException {
         try (InputStream xmlInput = new FileInputStream(xmlReport)) {
             XMLEventReader xmlEventReader = FACTORY.createFilteredReader(FACTORY.createXMLEventReader(xmlInput),
@@ -64,14 +76,20 @@ public class CodeNarcXmlParser {
         }
     }
 
+    /**
+     * The Class CodeNarcXmlEventProcessor.
+     */
     @RequiredArgsConstructor
     @Getter
     private static class CodeNarcXmlEventProcessor {
 
+        /** The event reader. */
         private final XMLEventReader eventReader;
 
+        /** The consumer. */
         private final CodeNarcXmlEventConsumer consumer = new CodeNarcXmlEventConsumer();
 
+        /** The end element consumer methods. */
         private final Map<String, Consumer<EndElement>> END_ELEMENT_CONSUMER_METHODS = Map.ofEntries(
                 entry("CodeNarc", consumer::consumeEndCodeNarc), entry("Report", consumer::consumeEndReport),
                 entry("Project", consumer::consumeEndProject),
@@ -81,6 +99,7 @@ public class CodeNarcXmlParser {
                 entry("Violation", consumer::consumeEndViolation), entry("SourceLine", consumer::consumeEndSourceLine),
                 entry("Message", consumer::consumeEndMessage));
 
+        /** The start element consumer methods. */
         private final Map<String, Consumer<StartElement>> START_ELEMENT_CONSUMER_METHODS = Map.ofEntries(
                 entry("CodeNarc", consumer::consumeStartCodeNarc), entry("Report", consumer::consumeStartReport),
                 entry("Project", consumer::consumeStartProject),
@@ -90,6 +109,12 @@ public class CodeNarcXmlParser {
                 entry("Violation", consumer::consumeStartViolation),
                 entry("SourceLine", consumer::consumeStartSourceLine), entry("Message", consumer::consumeStartMessage));
 
+        /**
+         * Process.
+         *
+         * @throws XMLStreamException
+         *             the xml stream exception
+         */
         void process() throws XMLStreamException {
             while (eventReader.hasNext()) {
                 XMLEvent xmlEvent = eventReader.nextEvent();
@@ -103,15 +128,38 @@ public class CodeNarcXmlParser {
             }
         }
 
+        /**
+         * Handle characters.
+         *
+         * @param characters
+         *            the characters
+         */
         private void handleCharacters(Characters characters) {
             consumer.consumeCharacters(characters);
         }
 
+        /**
+         * Handle end element.
+         *
+         * @param endElement
+         *            the end element
+         */
         private void handleEndElement(EndElement endElement) {
             String name = endElement.getName().getLocalPart();
             END_ELEMENT_CONSUMER_METHODS.getOrDefault(name, element -> verifyIgnoredTag(name)).accept(endElement);
         }
 
+        /**
+         * Handle start element.
+         *
+         * @param eventReader
+         *            the event reader
+         * @param startElement
+         *            the start element
+         *
+         * @throws XMLStreamException
+         *             the xml stream exception
+         */
         private void handleStartElement(XMLEventReader eventReader, StartElement startElement)
                 throws XMLStreamException {
             String name = startElement.getName().getLocalPart();
@@ -121,6 +169,17 @@ public class CodeNarcXmlParser {
             START_ELEMENT_CONSUMER_METHODS.getOrDefault(name, element -> verifyIgnoredTag(name)).accept(startElement);
         }
 
+        /**
+         * Skip until end.
+         *
+         * @param eventReader
+         *            the event reader
+         * @param name
+         *            the name
+         *
+         * @throws XMLStreamException
+         *             the xml stream exception
+         */
         private void skipUntilEnd(XMLEventReader eventReader, String name) throws XMLStreamException {
             XMLEvent xmlEvent;
             do {
@@ -128,22 +187,42 @@ public class CodeNarcXmlParser {
             } while (!xmlEvent.isEndElement() || !xmlEvent.asEndElement().getName().getLocalPart().equals(name));
         }
 
+        /**
+         * Verify ignored tag.
+         *
+         * @param name
+         *            the name
+         */
         private void verifyIgnoredTag(String name) {
             if (!consumer.getIgnoredTags().contains(name)) {
                 throw new IllegalArgumentException("Unrecognized tag " + name);
             }
         }
 
+        /**
+         * Gets the analysis.
+         *
+         * @return the analysis
+         */
         public CodeNarcAnalysis getAnalysis() {
             return consumer.getAnalysis();
         }
     }
 
+    /**
+     * The Class NodesAttributesAndCharactersOnly.
+     */
     private static class NodesAttributesAndCharactersOnly implements EventFilter {
 
+        /** The ignored events. */
         private static final List<Integer> IGNORED_EVENTS = List.of(START_DOCUMENT, END_DOCUMENT, ENTITY_DECLARATION,
                 ENTITY_REFERENCE, COMMENT, PROCESSING_INSTRUCTION, NAMESPACE, SPACE, NOTATION_DECLARATION);
 
+        /**
+         * Filter.
+         *
+         * @return the event filter
+         */
         public static EventFilter filter() {
             return new NodesAttributesAndCharactersOnly();
         }
@@ -157,10 +236,20 @@ public class CodeNarcXmlParser {
         }
     }
 
+    /**
+     * The Class XmlParserException.
+     */
     public static class XmlParserException extends Exception {
 
+        /** The serial version uid. */
         private static final long serialVersionUID = 1L;
 
+        /**
+         * Instantiates a new xml parser exception.
+         *
+         * @param cause
+         *            the cause
+         */
         public XmlParserException(Throwable cause) {
             super(cause);
         }

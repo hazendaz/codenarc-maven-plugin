@@ -19,17 +19,50 @@ import java.util.List;
 
 import org.apache.maven.model.FileSet;
 
+/**
+ * The Interface AnalysisScopeConfig.
+ */
 public interface AnalysisScopeConfig {
 
+    /**
+     * Gets the includes.
+     *
+     * @return the includes
+     */
     List<String> getIncludes();
 
+    /**
+     * Gets the excludes.
+     *
+     * @return the excludes
+     */
     List<String> getExcludes();
 
+    /**
+     * Gets the sources.
+     *
+     * @return the sources
+     */
     FileSet[] getSources();
 
+    /**
+     * Gets the test sources.
+     *
+     * @return the test sources
+     */
     FileSet[] getTestSources();
 
+    /**
+     * Checks if is include tests.
+     *
+     * @return true, if successful
+     */
     boolean isIncludeTests();
 
+    /**
+     * Checks if is include main.
+     *
+     * @return true, if successful
+     */
     boolean isIncludeMain();
 }

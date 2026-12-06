@@ -36,6 +36,7 @@ import org.codenarc.ruleset.RuleSet;
 @RequiredArgsConstructor
 class FileSetSourceAnalyzer extends AbstractSourceAnalyzer {
 
+    /** The file sets. */
     @NonNull
     private final List<FileSet> fileSets;
 
@@ -49,6 +50,16 @@ class FileSetSourceAnalyzer extends AbstractSourceAnalyzer {
                 }));
     }
 
+    /**
+     * Analyze.
+     *
+     * @param fileSet
+     *            the file set
+     * @param ruleSet
+     *            the rule set
+     *
+     * @return the results
+     */
     private Results analyze(FileSet fileSet, RuleSet ruleSet) {
         FilesystemSourceAnalyzer analyzer = new FilesystemSourceAnalyzer();
         analyzer.setBaseDirectory(fileSet.getDirectory());

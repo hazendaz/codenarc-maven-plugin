@@ -24,6 +24,9 @@ import java.lang.annotation.Target;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+/**
+ * The Annotation MavenProjectTest.
+ */
 @Test
 @ExtendWith(MavenProjectTestExtension.class)
 @Target(METHOD)

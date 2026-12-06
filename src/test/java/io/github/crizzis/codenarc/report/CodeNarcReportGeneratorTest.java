@@ -58,18 +58,41 @@ import org.xmlunit.builder.DiffBuilder;
 import org.xmlunit.builder.Input;
 import org.xmlunit.diff.Diff;
 
+/**
+ * The Class CodeNarcReportGeneratorTest.
+ */
 @DisplayNameGeneration(Phrasify.class)
 class CodeNarcReportGeneratorTest {
 
+    /** The xml factory. */
     private static final DocumentBuilderFactory XML_FACTORY = MinimalDocumentBuilderFactory.newMinimalInstance();;
 
+    /** The xml builder. */
     private DocumentBuilder xmlBuilder = XML_FACTORY.newDocumentBuilder();
+    /** The generator. */
     private CodeNarcReportGenerator generator = new CodeNarcReportGenerator();
+    /** The sink mock. */
     private SinkMock sinkMock = new SinkMock();
 
+    /**
+     * Instantiates a new code narc report generator test.
+     *
+     * @throws ParserConfigurationException
+     *             the parser configuration exception
+     */
     CodeNarcReportGeneratorTest() throws ParserConfigurationException {
     }
 
+    /**
+     * Should generate correct report when valid analysis.
+     *
+     * @param input
+     *            the input
+     * @param expected
+     *            the expected
+     * @param description
+     *            the description
+     */
     @ParameterizedTest(name = "should generate correct report for {2}")
     @MethodSource
     void shouldGenerateCorrectReport_whenValidAnalysis(CodeNarcAnalysis input, String expected, String description) {
@@ -83,6 +106,16 @@ class CodeNarcReportGeneratorTest {
         assertThat(reportDiff.toString(), !reportDiff.hasDifferences());
     }
 
+    /**
+     * Should generate correct report when valid analysis.
+     *
+     * @return the stream
+     *
+     * @throws IOException
+     *             the io exception
+     * @throws URISyntaxException
+     *             the uri syntax exception
+     */
     static Stream<Arguments> shouldGenerateCorrectReport_whenValidAnalysis() throws IOException, URISyntaxException {
         return Stream.of(
                 arguments(defaultAnalysis(emptyResults()), textFile("sample/report-empty.xml"), "empty results"),
@@ -92,6 +125,12 @@ class CodeNarcReportGeneratorTest {
                         textFile("sample/report-multiple-sources.xml"), "results with multiple source directories"));
     }
 
+    /**
+     * Should produce correct localized captions when non default locale specified.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void shouldProduceCorrectLocalizedCaptions_whenNonDefaultLocaleSpecified() throws Exception {
         // when
@@ -107,6 +146,11 @@ class CodeNarcReportGeneratorTest {
         assertThat(actual, hasFilesSectionCorrectlyLocalized());
     }
 
+    /**
+     * Has files section correctly localized.
+     *
+     * @return the matcher
+     */
     private Matcher<Document> hasFilesSectionCorrectlyLocalized() {
         return describedAs("Report with correctly localized Files section", allOf(
                 hasPath(FILES_TITLE, containsString("DE Files")),
@@ -117,6 +161,11 @@ class CodeNarcReportGeneratorTest {
                 hasPath(FILES_SOURCE_LINE_MESSAGE_HEADER, equalToCompressingWhiteSpace("DE Source Line / Message"))));
     }
 
+    /**
+     * Has package summary section correctly localized.
+     *
+     * @return the matcher
+     */
     private Matcher<Document> hasPackageSummarySectionCorrectlyLocalized() {
         return describedAs("Report with correctly localized Package Summary section", allOf(
                 hasPath(PACKAGE_SUMMARY_TITLE, equalToCompressingWhiteSpace("DE Package Summary")),
@@ -133,6 +182,11 @@ class CodeNarcReportGeneratorTest {
                         equalToCompressingWhiteSpace("DE Priority 3 Violations"))));
     }
 
+    /**
+     * Has summary section correctly localized.
+     *
+     * @return the matcher
+     */
     private Matcher<Document> hasSummarySectionCorrectlyLocalized() {
         return describedAs("Report with correctly localized Summary section",
                 allOf(hasPath(SUMMARY_SECTION_TITLE, equalToCompressingWhiteSpace("DE Summary")),
@@ -148,6 +202,11 @@ class CodeNarcReportGeneratorTest {
                                 equalToCompressingWhiteSpace("DE Priority 3 Violations"))));
     }
 
+    /**
+     * Has general info section correctly localized.
+     *
+     * @return the matcher
+     */
     private Matcher<Document> hasGeneralInfoSectionCorrectlyLocalized() {
         return describedAs("Report with correctly localized General Info section",
                 allOf(hasPath(GENERAL_INFO_SECTION_TITLE, equalToCompressingWhiteSpace("DE CodeNarc Report")),
@@ -159,19 +218,58 @@ class CodeNarcReportGeneratorTest {
                         hasPath(GENERATION_TIME, containsString("DE Report Time"))));
     }
 
+    /**
+     * Has title correctly localized.
+     *
+     * @return the matcher
+     */
     private Matcher<Node> hasTitleCorrectlyLocalized() {
         return describedAs("Report with correctly localized title",
                 hasPath(TITLE, equalToCompressingWhiteSpace("DE CodeNarc Report")));
     }
 
+    /**
+     * Default analysis.
+     *
+     * @param results
+     *            the results
+     *
+     * @return the code narc analysis
+     */
     private static CodeNarcAnalysis defaultAnalysis(Results results) {
         return defaultAnalysis(emptyList(), results);
     }
 
+    /**
+     * Default analysis.
+     *
+     * @param sourceDirectories
+     *            the source directories
+     * @param results
+     *            the results
+     *
+     * @return the code narc analysis
+     */
     private static CodeNarcAnalysis defaultAnalysis(List<String> sourceDirectories, Results results) {
         return analysis("sample-mail-receiver", "0.27.0", "Jan 03, 2020, 10:28:35 AM", sourceDirectories, results);
     }
 
+    /**
+     * Analysis.
+     *
+     * @param title
+     *            the title
+     * @param version
+     *            the version
+     * @param timestamp
+     *            the timestamp
+     * @param sourceDirectories
+     *            the source directories
+     * @param results
+     *            the results
+     *
+     * @return the code narc analysis
+     */
     private static CodeNarcAnalysis analysis(String title, String version, String timestamp,
             List<String> sourceDirectories, Results results) {
         CodeNarcAnalysis analysis = new CodeNarcAnalysis();
@@ -183,14 +281,45 @@ class CodeNarcReportGeneratorTest {
         return analysis;
     }
 
+    /**
+     * Text file.
+     *
+     * @param resourceName
+     *            the resource name
+     *
+     * @return the string
+     *
+     * @throws URISyntaxException
+     *             the uri syntax exception
+     * @throws IOException
+     *             the io exception
+     */
     private static String textFile(String resourceName) throws URISyntaxException, IOException {
         return Files.readString(Paths.get(resource(resourceName).toURI()));
     }
 
+    /**
+     * Resource.
+     *
+     * @param name
+     *            the name
+     *
+     * @return the url
+     */
     private static URL resource(String name) {
         return CodeNarcVerifyMojo.class.getClassLoader().getResource(name);
     }
 
+    /**
+     * Has path.
+     *
+     * @param reportElement
+     *            the report element
+     * @param elementMatcher
+     *            the element matcher
+     *
+     * @return the matcher
+     */
     private Matcher<Node> hasPath(ReportElements reportElement, Matcher<String> elementMatcher) {
         return hasXPath(reportElement.path(), elementMatcher);
     }

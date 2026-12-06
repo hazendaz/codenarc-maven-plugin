@@ -24,21 +24,35 @@ import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.doxia.sink.Sink;
 
+/**
+ * The Class SinkMock.
+ */
 public class SinkMock implements InvocationHandler {
 
+    /** The indent string. */
     private static final String INDENT_STRING = "    ";
+    /** The end tag suffix. */
     private static final String END_TAG_SUFFIX = "_";
 
+    /** The result. */
     private StringBuilder result;
 
+    /** The flushed. */
     @Getter
     private boolean flushed;
 
+    /** The closed. */
     @Getter
     private boolean closed;
 
+    /** The indent. */
     private int indent;
 
+    /**
+     * Initialize.
+     *
+     * @return the sink
+     */
     public Sink initialize() {
         result = new StringBuilder();
         appendStartTag("report");
@@ -62,54 +76,146 @@ public class SinkMock implements InvocationHandler {
         return null;
     }
 
+    /**
+     * Append start tag.
+     *
+     * @param methodName
+     *            the method name
+     */
     private void appendStartTag(String methodName) {
         appendTag(methodName, increasedIndent(), false);
     }
 
+    /**
+     * Append end tag.
+     *
+     * @param methodName
+     *            the method name
+     */
     private void appendEndTag(String methodName) {
         appendTag(methodName, decreasedIndent(), true);
     }
 
+    /**
+     * Is close.
+     *
+     * @param method
+     *            the method
+     *
+     * @return true, if successful
+     */
     private boolean isClose(Method method) {
         return method.getName().equals("close");
     }
 
+    /**
+     * Is flush.
+     *
+     * @param method
+     *            the method
+     *
+     * @return true, if successful
+     */
     private boolean isFlush(Method method) {
         return method.getName().equals("flush");
     }
 
+    /**
+     * Is text.
+     *
+     * @param method
+     *            the method
+     *
+     * @return true, if successful
+     */
     private boolean isText(Method method) {
         return method.getName().equals("text");
     }
 
+    /**
+     * Append tag.
+     *
+     * @param methodName
+     *            the method name
+     * @param indent
+     *            the indent
+     * @param end
+     *            the end
+     */
     private void appendTag(String methodName, String indent, boolean end) {
         appendElement(indent, getTag(methodName, end));
     }
 
+    /**
+     * Append element.
+     *
+     * @param prefix
+     *            the prefix
+     * @param element
+     *            the element
+     */
     private void appendElement(String prefix, Object element) {
         result.append(prefix).append(element).append("\n");
     }
 
+    /**
+     * Get tag.
+     *
+     * @param methodName
+     *            the method name
+     * @param end
+     *            the end
+     *
+     * @return the string
+     */
     private String getTag(String methodName, boolean end) {
         return "<" + (end ? "/" : "") + StringUtils.stripEnd(methodName, END_TAG_SUFFIX) + ">";
     }
 
+    /**
+     * Decreased indent.
+     *
+     * @return the string
+     */
     private String decreasedIndent() {
         return StringUtils.repeat(INDENT_STRING, (--indent));
     }
 
+    /**
+     * Current indent.
+     *
+     * @return the string
+     */
     private String currentIndent() {
         return StringUtils.repeat(INDENT_STRING, indent);
     }
 
+    /**
+     * Increased indent.
+     *
+     * @return the string
+     */
     private String increasedIndent() {
         return StringUtils.repeat(INDENT_STRING, (indent++));
     }
 
+    /**
+     * Is end tag.
+     *
+     * @param method
+     *            the method
+     *
+     * @return true, if successful
+     */
     private boolean isEndTag(Method method) {
         return method.getName().endsWith(END_TAG_SUFFIX);
     }
 
+    /**
+     * Terminate.
+     *
+     * @return the string
+     */
     public String terminate() {
         appendEndTag("report_");
         String report = result.toString();

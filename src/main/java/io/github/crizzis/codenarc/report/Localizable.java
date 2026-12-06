@@ -18,7 +18,18 @@ package io.github.crizzis.codenarc.report;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
+/**
+ * The Interface Localizable.
+ */
 public interface Localizable {
+    /**
+     * Get code narc messages.
+     *
+     * @param locale
+     *            the locale
+     *
+     * @return the resource bundle
+     */
     default ResourceBundle getCodeNarcMessages(Locale locale) {
         return ResourceBundle.getBundle("codenarc-messages", locale);
     }

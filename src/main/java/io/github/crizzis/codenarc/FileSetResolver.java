@@ -44,36 +44,75 @@ import org.apache.maven.project.MavenProject;
 @Builder
 class FileSetResolver {
 
+    /** The default test file set. */
     private static final String DEFAULT_TEST_FILE_SET = "src/test/groovy";
+    /** The default main file set. */
     private static final String DEFAULT_MAIN_FILE_SET = "src/main/groovy";
 
+    /** The scope config. */
     private final AnalysisScopeConfig scopeConfig;
+    /** The plugin integrations. */
     private final Collection<GroovyCompilerPluginIntegration> pluginIntegrations;
+    /** The project. */
     private final MavenProject project;
+    /** The session. */
     private final MavenSession session;
 
+    /**
+     * Resolve file sets.
+     *
+     * @return the list
+     */
     List<FileSet> resolveFileSets() {
         return Lists.newArrayList(Iterables.concat(
                 scopeConfig.isIncludeMain() ? filterFileSets(obtainEffectiveMainSources()) : emptyList(),
                 scopeConfig.isIncludeTests() ? filterFileSets(obtainEffectiveTestSources()) : emptyList()));
     }
 
+    /**
+     * Obtain effective test sources.
+     *
+     * @return the file set[]
+     */
     private FileSet[] obtainEffectiveTestSources() {
         return obtainEffectiveSourcesFromIntegration(
                 integration -> integration.getTestSources(project.getBuild(), session)).orElseGet(
                         () -> obtainEffectiveSourcesFromConfig(scopeConfig.getTestSources(), DEFAULT_TEST_FILE_SET));
     }
 
+    /**
+     * Obtain effective sources from integration.
+     *
+     * @param getter
+     *            the getter
+     *
+     * @return the optional
+     */
     private Optional<FileSet[]> obtainEffectiveSourcesFromIntegration(
             Function<GroovyCompilerPluginIntegration, Optional<FileSet[]>> getter) {
         return pluginIntegrations.stream().map(getter).flatMap(Optional::stream).findAny();
     }
 
+    /**
+     * Obtain effective main sources.
+     *
+     * @return the file set[]
+     */
     private FileSet[] obtainEffectiveMainSources() {
         return obtainEffectiveSourcesFromIntegration(integration -> integration.getSources(project.getBuild(), session))
                 .orElseGet(() -> obtainEffectiveSourcesFromConfig(scopeConfig.getSources(), DEFAULT_MAIN_FILE_SET));
     }
 
+    /**
+     * Obtain effective sources from config.
+     *
+     * @param declaredSources
+     *            the declared sources
+     * @param defaultDirectory
+     *            the default directory
+     *
+     * @return the file set[]
+     */
     private FileSet[] obtainEffectiveSourcesFromConfig(FileSet[] declaredSources, String defaultDirectory) {
         if (!isEmpty(declaredSources)) {
             return declaredSources;
@@ -81,16 +120,40 @@ class FileSetResolver {
         return getFileSet(defaultDirectory);
     }
 
+    /**
+     * Get file set.
+     *
+     * @param directory
+     *            the directory
+     *
+     * @return the file set[]
+     */
     private FileSet[] getFileSet(String directory) {
         FileSet defaultFileSet = new FileSet();
         defaultFileSet.setDirectory(directory);
         return new FileSet[] { defaultFileSet };
     }
 
+    /**
+     * Filter file sets.
+     *
+     * @param fileSets
+     *            the file sets
+     *
+     * @return the list
+     */
     private List<FileSet> filterFileSets(FileSet[] fileSets) {
         return Arrays.stream(fileSets).map(this::getFilteredFileSetCopy).collect(Collectors.toList());
     }
 
+    /**
+     * Get filtered file set copy.
+     *
+     * @param source
+     *            the source
+     *
+     * @return the file set
+     */
     private FileSet getFilteredFileSetCopy(FileSet source) {
         FileSet copy = source.clone();
         copy.setIncludes(concatDistinct(copy.getIncludes(), scopeConfig.getIncludes()));
@@ -98,14 +161,32 @@ class FileSetResolver {
         return copy;
     }
 
+    /**
+     * Concat distinct.
+     *
+     * @param left
+     *            the left
+     * @param right
+     *            the right
+     *
+     * @return the list
+     */
     private List<String> concatDistinct(List<String> left, List<String> right) {
         return Stream.of(left, right).filter(Objects::nonNull).filter(Predicate.not(Collection::isEmpty))
                 .flatMap(Collection::stream).distinct().collect(Collectors.toList());
     }
 
+    /**
+     * The Class FileSetResolverBuilder.
+     */
     @SuppressWarnings("unused")
     static class FileSetResolverBuilder {
 
+        /**
+         * Resolve file sets.
+         *
+         * @return the list
+         */
         public List<FileSet> resolveFileSets() {
             return build().resolveFileSets();
         }

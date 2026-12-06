@@ -45,9 +45,19 @@ import org.apache.maven.reporting.MavenReportException;
 @Execute(goal = "verify")
 public class CodeNarcReportMojo extends AbstractMavenReport {
 
+    /** The xml parser. */
     private final CodeNarcXmlParser xmlParser;
+    /** The report generator. */
     private final CodeNarcReportGenerator reportGenerator;
 
+    /**
+     * Instantiates a new code narc report mojo.
+     *
+     * @param xmlParser
+     *            the xml parser
+     * @param reportGenerator
+     *            the report generator
+     */
     @Inject
     public CodeNarcReportMojo(CodeNarcXmlParser xmlParser, CodeNarcReportGenerator reportGenerator) {
         this.xmlParser = xmlParser;
@@ -87,6 +97,14 @@ public class CodeNarcReportMojo extends AbstractMavenReport {
         generateReport(analysis, locale);
     }
 
+    /**
+     * Generate report.
+     *
+     * @param analysis
+     *            the analysis
+     * @param locale
+     *            the locale
+     */
     private void generateReport(CodeNarcAnalysis analysis, Locale locale) {
         getLog().info("Report locale set to " + locale);
         reportGenerator.generate(analysis, getSink(), locale);
@@ -107,10 +125,26 @@ public class CodeNarcReportMojo extends AbstractMavenReport {
         return getCodeNarcMessages(locale).getString("report.codenarc.description");
     }
 
+    /**
+     * Get code narc messages.
+     *
+     * @param locale
+     *            the locale
+     *
+     * @return the resource bundle
+     */
     private ResourceBundle getCodeNarcMessages(Locale locale) {
         return ResourceBundle.getBundle("codenarc-messages", locale);
     }
 
+    /**
+     * Parse analysis.
+     *
+     * @return the code narc analysis
+     *
+     * @throws MavenReportException
+     *             the maven report exception
+     */
     private CodeNarcAnalysis parseAnalysis() throws MavenReportException {
         File outputFile = getXmlOutputFile();
         try {
@@ -123,6 +157,11 @@ public class CodeNarcReportMojo extends AbstractMavenReport {
         }
     }
 
+    /**
+     * Gets the xml output file.
+     *
+     * @return the xml output file
+     */
     private File getXmlOutputFile() {
         return new File(getXmlOutputDirectory(), "CodeNarc.xml");
     }

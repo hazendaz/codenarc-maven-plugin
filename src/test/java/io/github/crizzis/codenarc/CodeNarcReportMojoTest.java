@@ -39,17 +39,36 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+/**
+ * The Class CodeNarcReportMojoTest.
+ */
 @DisplayNameGeneration(Phrasify.class)
 class CodeNarcReportMojoTest {
 
+    /** The generator. */
     private CodeNarcReportGenerator generator = mock(CodeNarcReportGenerator.class);
+    /** The xml parser. */
     private CodeNarcXmlParser xmlParser = mock(CodeNarcXmlParser.class);
+    /** The mojo. */
     private CodeNarcReportMojo mojo = initializeMojo();
 
+    /**
+     * Initialize mojo.
+     *
+     * @return the code narc report mojo
+     */
     private CodeNarcReportMojo initializeMojo() {
         return new CodeNarcReportMojo(xmlParser, generator);
     }
 
+    /**
+     * Get description should load description from bundle.
+     *
+     * @param locale
+     *            the locale
+     * @param expected
+     *            the expected
+     */
     @ParameterizedTest
     @MethodSource
     void getDescription_shouldLoadDescriptionFromBundle(Locale locale, String expected) {
@@ -57,11 +76,24 @@ class CodeNarcReportMojoTest {
         assertEquals(mojo.getDescription(locale), expected);
     }
 
+    /**
+     * Gets the description should load description from bundle.
+     *
+     * @return the description should load description from bundle
+     */
     static Stream<Arguments> getDescription_shouldLoadDescriptionFromBundle() {
         return Stream.of(arguments(new Locale("en"), "Generates a source code report with the CodeNarc Library"),
                 arguments(new Locale("de"), "DE Generates a source code report with the CodeNarc Library"));
     }
 
+    /**
+     * Get name should load name from bundle.
+     *
+     * @param locale
+     *            the locale
+     * @param expected
+     *            the expected
+     */
     @ParameterizedTest
     @MethodSource
     void getName_shouldLoadNameFromBundle(Locale locale, String expected) {
@@ -69,17 +101,31 @@ class CodeNarcReportMojoTest {
         assertEquals(mojo.getName(locale), expected);
     }
 
+    /**
+     * Gets the name should load name from bundle.
+     *
+     * @return the name should load name from bundle
+     */
     static Stream<Arguments> getName_shouldLoadNameFromBundle() {
         return Stream.of(arguments(new Locale("en"), "CodeNarc Report"),
                 arguments(new Locale("de"), "DE CodeNarc Report"));
     }
 
+    /**
+     * Gets the output name should return plugin name.
+     */
     @Test
     void getOutputName_shouldReturnPluginName() {
         // when, then
         assertEquals(mojo.getOutputName(), "codenarc");
     }
 
+    /**
+     * Can generate report should return false when skip is true.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void canGenerateReport_shouldReturnFalse_whenSkipIsTrue() throws Exception {
         // given
@@ -91,6 +137,12 @@ class CodeNarcReportMojoTest {
         assertFalse(mojo.canGenerateReport());
     }
 
+    /**
+     * Can generate report should return true when skip is false and file exists.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void canGenerateReport_shouldReturnTrue_whenSkipIsFalseAndFileExists() throws Exception {
         // given
@@ -102,6 +154,9 @@ class CodeNarcReportMojoTest {
         assertTrue(mojo.canGenerateReport());
     }
 
+    /**
+     * Can generate report should return false when code narc report file not exists.
+     */
     @Test
     void canGenerateReport_shouldReturnFalse_whenCodeNarcReportFileNotExists() {
         // given
@@ -111,6 +166,12 @@ class CodeNarcReportMojoTest {
         assertFalse(mojo.canGenerateReport());
     }
 
+    /**
+     * Execute report should generate report when configured correctly.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void executeReport_shouldGenerateReport_whenConfiguredCorrectly() throws Exception {
         // given
@@ -126,6 +187,12 @@ class CodeNarcReportMojoTest {
         verify(generator).generate(eq(analysis), any(), eq(locale));
     }
 
+    /**
+     * Execute report should report error when xml report parsing error.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void executeReport_shouldReportError_whenXmlReportParsingError() throws Exception {
         // given
@@ -139,6 +206,14 @@ class CodeNarcReportMojoTest {
         assertThat(thrown.getCause(), instanceOf(CodeNarcXmlParser.XmlParserException.class));
     }
 
+    /**
+     * Resource.
+     *
+     * @param name
+     *            the name
+     *
+     * @return the url
+     */
     private static URL resource(String name) {
         return CodeNarcVerifyMojo.class.getClassLoader().getResource(name);
     }
