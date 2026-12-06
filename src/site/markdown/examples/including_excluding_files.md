@@ -9,9 +9,9 @@ If you want to include test sources in the analysis, use:
     <plugins>
         ...
         <plugin>
-            <groupId>io.github.crizzis</groupId>
+            <groupId>com.github.hazendaz.maven</groupId>
             <artifactId>codenarc-maven-plugin</artifactId>
-            <version>0.1</version>
+            <version>1.0.0</version>
             <executions>
                 <execution>
                     <goals>
@@ -32,9 +32,9 @@ To include/exclude specific files, use the `<includes>`/`<excludes>` property wi
 
 ```xml
 <plugin>
-    <groupId>io.github.crizzis</groupId>
+    <groupId>com.github.hazendaz.maven</groupId>
     <artifactId>codenarc-maven-plugin</artifactId>
-    <version>0.1</version>
+    <version>1.0.0</version>
     <executions>
         <execution>
             <goals>

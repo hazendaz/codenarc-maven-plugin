@@ -11,9 +11,9 @@ As a Maven report:
     <plugins>
         ...
         <plugin>
-            <groupId>io.github.crizzis</groupId>
+            <groupId>com.github.hazendaz.maven</groupId>
             <artifactId>codenarc-maven-plugin</artifactId>
-            <version>0.1</version>
+            <version>1.0.0</version>
         </plugin>
     </plugins>
 </reporting>
@@ -26,9 +26,9 @@ As part of the `install` lifecycle:
     <plugins>
         ...
         <plugin>
-            <groupId>io.github.crizzis</groupId>
+            <groupId>com.github.hazendaz.maven</groupId>
             <artifactId>codenarc-maven-plugin</artifactId>
-            <version>0.1</version>
+            <version>1.0.0</version>
             <executions>
                 <execution>
                     <goals>
@@ -46,4 +46,4 @@ As part of the `install` lifecycle:
 </build>
 ```
 
-See the [docs](https://crizzis.github.io/codenarc-maven-plugin/) for more info. 
+See the [docs](https://hazendaz.github.io/codenarc-maven-plugin/) for more info. 

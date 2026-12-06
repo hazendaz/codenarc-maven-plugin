@@ -5,7 +5,7 @@ It can be used either as a reporting or a regular plugin, with optional HTML rep
 
 The current version of the plugin uses [CodeNarc 1.5](https://mvnrepository.com/artifact/org.codenarc/CodeNarc/1.5).
 
-Feel free to report bugs and submit feature requests to [GitHub](https://github.com/crizzis/codenarc-maven-plugin/issues).
+Feel free to report bugs and submit feature requests to [GitHub](https://github.com/hazendaz/codenarc-maven-plugin/issues).
 
 ### Goals Overview
 
@@ -17,7 +17,7 @@ The CodeNarc Maven Plugin has two goals:
 ### Usage
 
 Detailed usage instructions can be found on the [usage page](usage.html). Also, make sure to check out the [FAQ](faq.html).
-More complex use cases and sample reports are shown in the *Examples* section. A couple of working [example projects](https://github.com/crizzis/codenarc-maven-plugin/tree/master/codenarc-maven-plugin/src/test/resources/projects) can also be found in the source code repository.
+More complex use cases and sample reports are shown in the *Examples* section. A couple of working [example projects](https://github.com/hazendaz/codenarc-maven-plugin/tree/master/codenarc-maven-plugin/src/test/resources/projects) can also be found in the source code repository.
 
 ### Examples
 

@@ -5,7 +5,7 @@ If you need to include additional sources in the analysis, or use a nonstandard 
 
 ```xml
 <plugin>
-    <groupId>io.github.crizzis</groupId>
+    <groupId>com.github.hazendaz.maven</groupId>
     <artifactId>codenarc-maven-plugin</artifactId>
     <executions>
         <execution>

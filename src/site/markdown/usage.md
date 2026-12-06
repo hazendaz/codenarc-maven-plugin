@@ -18,9 +18,9 @@ For CodeNarc Maven Plugin to serve as a quality gate in the build process, add a
     <plugins>
         ...
         <plugin>
-            <groupId>io.github.crizzis</groupId>
+            <groupId>com.github.hazendaz.maven</groupId>
             <artifactId>codenarc-maven-plugin</artifactId>
-            <version>0.1</version>
+            <version>1.0.0</version>
             <executions>
                 <execution>
                     <goals>
@@ -51,9 +51,9 @@ The CodeNarc Plugin can also be used for reporting: simply add the plugin defini
     <plugins>
         ...
         <plugin>
-            <groupId>io.github.crizzis</groupId>
+            <groupId>com.github.hazendaz.maven</groupId>
             <artifactId>codenarc-maven-plugin</artifactId>
-            <version>0.1</version>
+            <version>1.0.0</version>
         </plugin>
     </plugins>
 </reporting>
@@ -71,7 +71,7 @@ Like with any other reporting plugin, the reporting goal can also be used in sta
 <build>
     <plugins>
         <plugin>
-            <groupId>io.github.crizzis</groupId>
+            <groupId>com.github.hazendaz.maven</groupId>
             <artifactId>codenarc-maven-plugin</artifactId>
             <executions>
                 <execution>

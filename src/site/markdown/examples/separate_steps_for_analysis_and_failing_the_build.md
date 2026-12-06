@@ -14,9 +14,9 @@ For example, to perform CodeNarc analysis during the `process-resources` phase b
     <plugins>
         ...
         <plugin>
-            <groupId>io.github.crizzis</groupId>
+            <groupId>com.github.hazendaz.maven</groupId>
             <artifactId>codenarc-maven-plugin</artifactId>
-            <version>0.1</version>
+            <version>1.0.0</version>
             <executions>
                 <execution>
                     <id>perform-codenarc-analysis</id>
