@@ -19,8 +19,8 @@ import static java.util.Collections.emptyList;
 
 import static org.apache.commons.lang3.ArrayUtils.isEmpty;
 
-import com.google.inject.internal.util.Iterables;
-import com.google.inject.internal.util.Lists;
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 
 import io.github.crizzis.codenarc.integration.GroovyCompilerPluginIntegration;
 

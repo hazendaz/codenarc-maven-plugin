@@ -240,7 +240,7 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
             return FileUtils.toURLs(getAdditionalRuleSets());
         } catch (IOException e) {
             throw new MojoExecutionException(
-                    String.format("Cannot convert files: %s to URLs", getAdditionalRuleSets()));
+                    String.format("Cannot convert files: %s to URLs", (Object[]) getAdditionalRuleSets()));
         }
     }
 

@@ -15,7 +15,7 @@
  */
 package io.github.crizzis.codenarc.parser;
 
-import com.google.inject.internal.util.Iterables;
+import com.google.common.collect.Iterables;
 
 import java.util.*;
 
@@ -39,7 +39,7 @@ import org.codenarc.rule.Violation;
 class CodeNarcXmlEventConsumer {
 
     public static final String PATH_SEPARATOR = "/";
-    private Deque<Object> currentContext = new ArrayDeque<>();
+    private final Deque<Object> currentContext = new ArrayDeque<>();
 
     Set<String> getIgnoredTags() {
         return Set.of("Rules", "Rule", "Description");
@@ -72,11 +72,11 @@ class CodeNarcXmlEventConsumer {
     }
 
     void consumeStartPackageSummary(StartElement packageSummary) {
-        currentContext.push(new DirectoryResults(null, getTotalFiles(packageSummary)));
+        currentContext.push(new DirectoryResults(null));
     }
 
     void consumeStartPackage(StartElement packageElement) {
-        currentContext.push(new DirectoryResults(getPath(packageElement), getTotalFiles(packageElement)));
+        currentContext.push(new DirectoryResults(getPath(packageElement)));
     }
 
     void consumeStartFile(StartElement file) {

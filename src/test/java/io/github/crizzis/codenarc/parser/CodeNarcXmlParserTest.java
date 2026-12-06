@@ -32,10 +32,10 @@ import org.codenarc.results.Results;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.util.DefaultLocale;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junitpioneer.jupiter.DefaultLocale;
 
 @DefaultLocale("en-US")
 @DisplayNameGeneration(Phrasify.class)
