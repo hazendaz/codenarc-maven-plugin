@@ -30,46 +30,48 @@
                 Summary
             </sectionTitle1>
             <table>
-                <tableRow>
-                    <tableHeaderCell>
-                        Total Files
-                    </tableHeaderCell>
-                    <tableHeaderCell>
-                        Files with Violations
-                    </tableHeaderCell>
-                    <tableHeaderCell>
-                        Total Violations
-                    </tableHeaderCell>
-                    <tableHeaderCell>
-                        Priority 1 Violations
-                    </tableHeaderCell>
-                    <tableHeaderCell>
-                        Priority 2 Violations
-                    </tableHeaderCell>
-                    <tableHeaderCell>
-                        Priority 3 Violations
-                    </tableHeaderCell>
-                </tableRow>
-                <tableRow>
-                    <tableCell>
-                        0
-                    </tableCell>
-                    <tableCell>
-                        0
-                    </tableCell>
-                    <tableCell>
-                        0
-                    </tableCell>
-                    <tableCell>
-                        0
-                    </tableCell>
-                    <tableCell>
-                        0
-                    </tableCell>
-                    <tableCell>
-                        0
-                    </tableCell>
-                </tableRow>
+                <tableRows>
+                    <tableRow>
+                        <tableHeaderCell>
+                            Total Files
+                        </tableHeaderCell>
+                        <tableHeaderCell>
+                            Files with Violations
+                        </tableHeaderCell>
+                        <tableHeaderCell>
+                            Total Violations
+                        </tableHeaderCell>
+                        <tableHeaderCell>
+                            Priority 1 Violations
+                        </tableHeaderCell>
+                        <tableHeaderCell>
+                            Priority 2 Violations
+                        </tableHeaderCell>
+                        <tableHeaderCell>
+                            Priority 3 Violations
+                        </tableHeaderCell>
+                    </tableRow>
+                    <tableRow>
+                        <tableCell>
+                            0
+                        </tableCell>
+                        <tableCell>
+                            0
+                        </tableCell>
+                        <tableCell>
+                            0
+                        </tableCell>
+                        <tableCell>
+                            0
+                        </tableCell>
+                        <tableCell>
+                            0
+                        </tableCell>
+                        <tableCell>
+                            0
+                        </tableCell>
+                    </tableRow>
+                </tableRows>
             </table>
         </section1>
     </body>

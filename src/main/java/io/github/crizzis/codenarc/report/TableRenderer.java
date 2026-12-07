@@ -35,8 +35,10 @@ public interface TableRenderer<T> {
      */
     default void renderTable(Sink sink, Consumer<Consumer<T>> callback) {
         sink.table();
+        sink.tableRows(null, false);
         renderHeader(sink);
         callback.accept(element -> renderRow(sink, element));
+        sink.tableRows_();
         sink.table_();
     }
 
