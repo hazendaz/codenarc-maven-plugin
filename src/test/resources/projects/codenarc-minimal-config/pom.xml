@@ -24,7 +24,6 @@
         <groupId>com.example</groupId>
         <artifactId>test-parent</artifactId>
         <version>0.0.1</version>
-        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <groupId>com.example</groupId>
@@ -45,7 +44,6 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-site-plugin</artifactId>
-                <version>3.22.0</version>
             </plugin>
         </plugins>
     </build>
