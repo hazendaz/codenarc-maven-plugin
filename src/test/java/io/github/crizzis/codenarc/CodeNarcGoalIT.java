@@ -112,8 +112,8 @@ public class CodeNarcGoalIT {
         // then
         verifier.verifyErrorFreeLog();
         verifier.verifyFilePresent("target/reports/CodeNarc.xml");
-        verifier.verifyFilePresent("target/site/codenarc.html");
-        Document codenarcHtml = parseXml(projectRoot, "target/site/codenarc.html");
+        verifier.verifyFilePresent("target/reports/codenarc.html");
+        Document codenarcHtml = parseXml(projectRoot, "target/reports/codenarc.html");
         assertThat(codenarcHtml, hasSourceDirectory("src/main/additional"));
         assertThat(codenarcHtml, hasFileViolation("com/example/TestClassIncluded.groovy", "ClassEndsWithBlankLine"));
         assertThat(codenarcHtml,
