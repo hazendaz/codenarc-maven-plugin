@@ -18,6 +18,7 @@ package io.github.crizzis.codenarc.util;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.model.Model;
@@ -93,7 +94,7 @@ public class MavenProjectTestExtension
      *             the xml pull parser exception
      */
     private Model parsePomXml(File projectRoot) throws IOException, XmlPullParserException {
-        return new MavenXpp3Reader().read(new FileReader(new File(projectRoot, "pom.xml")));
+        return new MavenXpp3Reader().read(new FileReader(new File(projectRoot, "pom.xml"), StandardCharsets.UTF_8));
     }
 
     /**

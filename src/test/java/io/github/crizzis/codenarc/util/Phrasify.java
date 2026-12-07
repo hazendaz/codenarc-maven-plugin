@@ -18,6 +18,7 @@ package io.github.crizzis.codenarc.util;
 import static org.junit.jupiter.api.DisplayNameGenerator.parameterTypesAsString;
 
 import java.lang.reflect.Method;
+import java.util.Locale;
 
 import org.junit.jupiter.api.DisplayNameGenerator;
 
@@ -70,6 +71,6 @@ public class Phrasify implements DisplayNameGenerator {
      */
     private String phrasify(String input) {
         return input.replaceAll("([A-Z]+)([A-Z][a-z])", "$1 $2").replaceAll("([a-z])([A-Z])", "$1 $2")
-                .replaceAll("_", " ").toLowerCase();
+                .replaceAll("_", " ").toLowerCase(Locale.ROOT);
     }
 }
