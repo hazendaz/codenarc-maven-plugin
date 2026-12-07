@@ -132,7 +132,7 @@ public class CodeNarcGoalIT {
      * @return the matcher
      */
     private Matcher<Node> hasSourceDirectory(String sourceDirectoryPath) {
-        return hasXPath("//h3[text() = 'Source Directory: ']/i[text() = '" + sourceDirectoryPath + "']");
+        return hasXPath("//h2[text() = 'Source Directory: ']/i[text() = '" + sourceDirectoryPath + "']");
     }
 
     /**
@@ -146,8 +146,7 @@ public class CodeNarcGoalIT {
      * @return the matcher
      */
     private Matcher<Node> hasSection(int sectionIndex, String caption) {
-        return hasXPath("//div[@id='contentBox']/*[@class='section'][" + sectionIndex + "]/h2/text()",
-                equalTo(caption));
+        return hasXPath("//main[@id='bodyColumn']/section[" + sectionIndex + "]/h1/text()", equalTo(caption));
     }
 
     /**
@@ -162,7 +161,7 @@ public class CodeNarcGoalIT {
      */
     private Matcher<Node> hasFileViolation(final String fileName, final String violation) {
         return hasXPath(
-                "//h4[text() = '" + fileName + "']/following-sibling::table[1]/tr/td[text() = '" + violation + "']");
+                "//h3[text() = '" + fileName + "']/following-sibling::table[1]/tr/td[text() = '" + violation + "']");
     }
 
     /**
