@@ -61,9 +61,9 @@ class FileSetResolver {
     List<FileSet> resolveFileSets() {
         return Stream.concat(
                 scopeConfig.isIncludeMain() ? filterFileSets(obtainEffectiveMainSources()).stream()
-                        : List.<FileSet>of().stream(),
+                        : List.<FileSet> of().stream(),
                 scopeConfig.isIncludeTests() ? filterFileSets(obtainEffectiveTestSources()).stream()
-                        : List.<FileSet>of().stream())
+                        : List.<FileSet> of().stream())
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 

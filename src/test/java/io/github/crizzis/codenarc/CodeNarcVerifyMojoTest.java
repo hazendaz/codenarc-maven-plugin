@@ -119,7 +119,7 @@ class CodeNarcVerifyMojoTest {
     @Test
     void execute_shouldRelyOnPreExistingAnalysis_whenIgnoreExistingReportIsFalse() throws Exception {
         // given
-        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
+        File xmlOutput = Path.of(resource("sample/codenarc.xml").toURI()).toFile();
         CodeNarcAnalysis analysis = analysisWithViolationCounts(3, 0, 0);
         doReturn(analysis).when(codeNarcXmlParser).parse(xmlOutput);
         mojo.setIgnoreExistingReport(false);
@@ -140,7 +140,7 @@ class CodeNarcVerifyMojoTest {
     void execute_shouldPerformAnalysis_whenIgnoreExistingReportIsTrue() throws Exception {
         // given
         mockViolations(3, 0, 0);
-        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
+        File xmlOutput = Path.of(resource("sample/codenarc.xml").toURI()).toFile();
         mojo.setXmlOutputDirectory(xmlOutput.getParentFile());
         mojo.setIgnoreExistingReport(true);
 
@@ -308,7 +308,7 @@ class CodeNarcVerifyMojoTest {
         mojo.execute();
 
         // then
-        assertEquals(config.getValue().getOutputFile(), Path.of("output/CodeNarc.xml").toFile());
+        assertEquals(config.getValue().getOutputFile(), Path.of("output/codenarc.xml").toFile());
     }
 
     /**

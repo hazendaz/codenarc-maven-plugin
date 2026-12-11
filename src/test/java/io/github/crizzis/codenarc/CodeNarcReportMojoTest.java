@@ -130,7 +130,7 @@ class CodeNarcReportMojoTest {
     @Test
     void canGenerateReport_shouldReturnFalse_whenSkipIsTrue() throws Exception {
         // given
-        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
+        File xmlOutput = Path.of(resource("sample/codenarc.xml").toURI()).toFile();
         mojo.setXmlOutputDirectory(xmlOutput.getParentFile());
         mojo.setSkip(true);
 
@@ -147,7 +147,7 @@ class CodeNarcReportMojoTest {
     @Test
     void canGenerateReport_shouldReturnTrue_whenSkipIsFalseAndFileExists() throws Exception {
         // given
-        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
+        File xmlOutput = Path.of(resource("sample/codenarc.xml").toURI()).toFile();
         mojo.setXmlOutputDirectory(xmlOutput.getParentFile());
         mojo.setSkip(false);
 
@@ -179,7 +179,7 @@ class CodeNarcReportMojoTest {
         CodeNarcAnalysis analysis = new CodeNarcAnalysis();
         Locale locale = new Locale("en-US");
         mojo.setXmlOutputDirectory(Path.of("output").toFile());
-        when(xmlParser.parse(Path.of("output/CodeNarc.xml").toFile())).thenReturn(analysis);
+        when(xmlParser.parse(Path.of("output/codenarc.xml").toFile())).thenReturn(analysis);
 
         // when
         mojo.executeReport(locale);
@@ -198,7 +198,7 @@ class CodeNarcReportMojoTest {
     void executeReport_shouldReportError_whenXmlReportParsingError() throws Exception {
         // given
         mojo.setXmlOutputDirectory(Path.of("output").toFile());
-        when(xmlParser.parse(Path.of("output/CodeNarc.xml").toFile()))
+        when(xmlParser.parse(Path.of("output/codenarc.xml").toFile()))
                 .thenThrow(CodeNarcXmlParser.XmlParserException.class);
 
         // when, then
