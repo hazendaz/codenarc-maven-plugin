@@ -16,8 +16,7 @@
        limitations under the License.
 
 -->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
 
@@ -129,8 +128,8 @@
                 <groupId>org.apache.groovy</groupId>
                 <artifactId>groovy-bom</artifactId>
                 <version>6.0.1</version>
-                <scope>import</scope>
                 <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <dependency>
@@ -319,7 +318,7 @@
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
                 <configuration>
-                   <licenseSets>
+                    <licenseSets>
                         <licenseSet>
                             <excludes combine.children="append">
                                 <exclude>src/test/resources/sample/**</exclude>
@@ -379,10 +378,10 @@
                 <executions>
                     <execution>
                         <id>integration-test-install</id>
-                        <phase>pre-integration-test</phase>
                         <goals>
                             <goal>install</goal>
                         </goals>
+                        <phase>pre-integration-test</phase>
                     </execution>
                 </executions>
             </plugin>
