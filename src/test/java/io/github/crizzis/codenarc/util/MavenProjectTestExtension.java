@@ -16,9 +16,10 @@
 package io.github.crizzis.codenarc.util;
 
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.model.Model;
@@ -47,7 +48,8 @@ public class MavenProjectTestExtension
         ExtensionContext.Store methodScopedStore = getMethodScopedStore(context);
         Verifier verifier = (Verifier) methodScopedStore.remove(VERIFIER);
         removeGeneratedArtifact((Model) methodScopedStore.remove(MODEL), verifier);
-        FileUtils.forceDelete(new File((File) methodScopedStore.remove(PROJECT_ROOT), "target"));
+        File projectRoot = (File) methodScopedStore.remove(PROJECT_ROOT);
+        FileUtils.forceDelete((projectRoot == null ? Path.of("") : projectRoot.toPath()).resolve("target").toFile());
         verifier.resetStreams();
     }
 
@@ -94,7 +96,9 @@ public class MavenProjectTestExtension
      *             the xml pull parser exception
      */
     private Model parsePomXml(File projectRoot) throws IOException, XmlPullParserException {
-        return new MavenXpp3Reader().read(new FileReader(new File(projectRoot, "pom.xml"), StandardCharsets.UTF_8));
+        Path projectPath = projectRoot == null ? Path.of("") : projectRoot.toPath();
+        return new MavenXpp3Reader()
+                .read(Files.newBufferedReader(projectPath.resolve("pom.xml"), StandardCharsets.UTF_8));
     }
 
     /**

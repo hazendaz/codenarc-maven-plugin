@@ -16,7 +16,6 @@
 package io.github.crizzis.codenarc.report;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static java.util.Collections.emptyList;
 import static java.util.Locale.ENGLISH;
 import static java.util.Locale.GERMAN;
 
@@ -36,7 +35,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -237,7 +236,7 @@ class CodeNarcReportGeneratorTest {
      * @return the code narc analysis
      */
     private static CodeNarcAnalysis defaultAnalysis(Results results) {
-        return defaultAnalysis(emptyList(), results);
+        return defaultAnalysis(List.of(), results);
     }
 
     /**
@@ -295,7 +294,7 @@ class CodeNarcReportGeneratorTest {
      *             the io exception
      */
     private static String textFile(String resourceName) throws URISyntaxException, IOException {
-        return Files.readString(Paths.get(resource(resourceName).toURI()));
+        return Files.readString(Path.of(resource(resourceName).toURI()));
     }
 
     /**

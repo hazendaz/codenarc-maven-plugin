@@ -24,8 +24,8 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import io.github.crizzis.codenarc.util.Phrasify;
 
-import java.io.File;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.stream.Stream;
 
 import org.codenarc.results.Results;
@@ -62,7 +62,7 @@ class CodeNarcXmlParserTest {
     @MethodSource
     void shouldBuildCorrectResults_whenValidXmlInput(String fileName, Results expected) throws Exception {
         // when
-        Results results = parser.parse(new File(resource(fileName).toURI())).getResults();
+        Results results = parser.parse(Path.of(resource(fileName).toURI()).toFile()).getResults();
 
         // then
         MatcherAssert.assertThat(results, equalToResults(expected));
@@ -91,7 +91,8 @@ class CodeNarcXmlParserTest {
     @Test
     void shouldReadCorrectTimestampSourcesProjectTitleAndCodeNarcVersion_whenValidXmlInput() throws Exception {
         // when
-        CodeNarcAnalysis analysis = parser.parse(new File(resource("sample/codenarc-multiple-sources.xml").toURI()));
+        CodeNarcAnalysis analysis = parser
+                .parse(Path.of(resource("sample/codenarc-multiple-sources.xml").toURI()).toFile());
 
         // then
         assertThat(analysis.getReportTimestamp(), equalTo("Jan 03, 2020, 10:28:35 AM"));

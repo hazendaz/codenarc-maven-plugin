@@ -15,8 +15,6 @@
  */
 package io.github.crizzis.codenarc;
 
-import static java.util.Collections.emptyList;
-
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.Matchers.contains;
@@ -35,6 +33,7 @@ import io.github.crizzis.codenarc.util.Phrasify;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -120,7 +119,7 @@ class CodeNarcVerifyMojoTest {
     @Test
     void execute_shouldRelyOnPreExistingAnalysis_whenIgnoreExistingReportIsFalse() throws Exception {
         // given
-        File xmlOutput = new File(resource("sample/CodeNarc.xml").toURI());
+        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
         CodeNarcAnalysis analysis = analysisWithViolationCounts(3, 0, 0);
         doReturn(analysis).when(codeNarcXmlParser).parse(xmlOutput);
         mojo.setIgnoreExistingReport(false);
@@ -141,7 +140,7 @@ class CodeNarcVerifyMojoTest {
     void execute_shouldPerformAnalysis_whenIgnoreExistingReportIsTrue() throws Exception {
         // given
         mockViolations(3, 0, 0);
-        File xmlOutput = new File(resource("sample/CodeNarc.xml").toURI());
+        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
         mojo.setXmlOutputDirectory(xmlOutput.getParentFile());
         mojo.setIgnoreExistingReport(true);
 
@@ -156,7 +155,7 @@ class CodeNarcVerifyMojoTest {
     void execute_shouldPerformAnalysis_whenIgnoreExistingReportIsFalseButFileNotExists() {
         // given
         mockViolations(3, 0, 0);
-        mojo.setXmlOutputDirectory(new File("nonexistent"));
+        mojo.setXmlOutputDirectory(Path.of("nonexistent").toFile());
         mojo.setIgnoreExistingReport(false);
 
         // when, then
@@ -303,13 +302,13 @@ class CodeNarcVerifyMojoTest {
     @Test
     void execute_shouldConfigureOutputDirectoryCorrectly() throws MojoFailureException, MojoExecutionException {
         // given
-        mojo.setXmlOutputDirectory(new File("output"));
+        mojo.setXmlOutputDirectory(Path.of("output").toFile());
 
         // when
         mojo.execute();
 
         // then
-        assertEquals(config.getValue().getOutputFile(), new File("output/CodeNarc.xml"));
+        assertEquals(config.getValue().getOutputFile(), Path.of("output/CodeNarc.xml").toFile());
     }
 
     /**
@@ -383,13 +382,12 @@ class CodeNarcVerifyMojoTest {
      */
     static Stream<Arguments> sourceConfigurationTestCases() {
         return Stream.of(
-                arguments(List.of(fileSet("src/main/groovy-sources", emptyList(), emptyList())), emptyList(),
-                        List.of(fileSet("src/main/groovy-sources", List.of("**/*.groovy"), emptyList()))),
-                arguments(List.of(fileSet("src/main/groovy-sources", emptyList(), emptyList())),
-                        List.of("**/*IT.groovy"),
+                arguments(List.of(fileSet("src/main/groovy-sources", List.of(), List.of())), List.of(),
+                        List.of(fileSet("src/main/groovy-sources", List.of("**/*.groovy"), List.of()))),
+                arguments(List.of(fileSet("src/main/groovy-sources", List.of(), List.of())), List.of("**/*IT.groovy"),
                         List.of(fileSet("src/main/groovy-sources", List.of("**/*.groovy"), List.of("**/*IT.groovy")))),
                 arguments(
-                        List.of(fileSet("src/main/groovy-sources", emptyList(), emptyList()),
+                        List.of(fileSet("src/main/groovy-sources", List.of(), List.of()),
                                 fileSet("src/main/groovy-sources-2", List.of("**/*.groovy-source"),
                                         List.of("**/*IT.groovy"))),
                         List.of("**/*IT.groovy"),
@@ -419,10 +417,10 @@ class CodeNarcVerifyMojoTest {
             throws IOException, MojoFailureException, MojoExecutionException {
         // given
         reset(compilerPluginIntegration);
-        when(compilerPluginIntegration.getSources(any(), any())).thenReturn(
-                Optional.of(new FileSet[] { fileSet("src/groovy", emptyList(), List.of("**/*IT.groovy")) }));
+        when(compilerPluginIntegration.getSources(any(), any()))
+                .thenReturn(Optional.of(new FileSet[] { fileSet("src/groovy", List.of(), List.of("**/*IT.groovy")) }));
         when(compilerPluginIntegration.getTestSources(any(), any())).thenReturn(
-                Optional.of(new FileSet[] { fileSet("src/groovy-test", emptyList(), List.of("**/*IT.groovy")) }));
+                Optional.of(new FileSet[] { fileSet("src/groovy-test", List.of(), List.of("**/*IT.groovy")) }));
         mojo.setIncludeTests(true);
         mojo.setIncludeMain(true);
 
@@ -472,11 +470,11 @@ class CodeNarcVerifyMojoTest {
      * @return the stream
      */
     static Stream<Arguments> execute_shouldConfigureSourcesCorrectly_whenSourceDefaultsAndIncludeFlagConfigs() {
-        return Stream.of(arguments(false, false, emptyList()),
-                arguments(true, false, List.of(fileSet("src/main/groovy", List.of("**/*.groovy"), emptyList()))),
-                arguments(false, true, List.of(fileSet("src/test/groovy", List.of("**/*.groovy"), emptyList()))),
-                arguments(true, true, List.of(fileSet("src/main/groovy", List.of("**/*.groovy"), emptyList()),
-                        fileSet("src/test/groovy", List.of("**/*.groovy"), emptyList()))));
+        return Stream.of(arguments(false, false, List.of()),
+                arguments(true, false, List.of(fileSet("src/main/groovy", List.of("**/*.groovy"), List.of()))),
+                arguments(false, true, List.of(fileSet("src/test/groovy", List.of("**/*.groovy"), List.of()))),
+                arguments(true, true, List.of(fileSet("src/main/groovy", List.of("**/*.groovy"), List.of()),
+                        fileSet("src/test/groovy", List.of("**/*.groovy"), List.of()))));
     }
 
     /**
@@ -510,8 +508,8 @@ class CodeNarcVerifyMojoTest {
     void execute_shouldConfigureRuleSetsCorrectly_whenRuleSetSettingsCustomized()
             throws MojoFailureException, MojoExecutionException {
         // given
-        File firstCustomFile = new File("custom/ruleset1.xml");
-        File secondCustomFile = new File("custom/ruleset2.xml");
+        File firstCustomFile = Path.of("custom/ruleset1.xml").toFile();
+        File secondCustomFile = Path.of("custom/ruleset2.xml").toFile();
         mojo.setDefaultRuleSets(List.of("rulesets/exceptions.xml"));
         mojo.setAdditionalRuleSets(new File[] { firstCustomFile, secondCustomFile });
 
@@ -520,8 +518,9 @@ class CodeNarcVerifyMojoTest {
         List<String> ruleSets = config.getValue().getRuleSets();
 
         // then
-        assertThat(ruleSets, containsInAnyOrder("rulesets/exceptions.xml", new File("").toURI() + "custom/ruleset1.xml",
-                new File("").toURI() + "custom/ruleset2.xml"));
+        assertThat(ruleSets,
+                containsInAnyOrder("rulesets/exceptions.xml", Path.of("").toFile().toURI() + "custom/ruleset1.xml",
+                        Path.of("").toFile().toURI() + "custom/ruleset2.xml"));
 
     }
 

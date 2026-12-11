@@ -22,6 +22,7 @@ import io.github.crizzis.codenarc.parser.CodeNarcXmlParser;
 import io.github.crizzis.codenarc.report.CodeNarcReportGenerator;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -84,8 +85,8 @@ public class CodeNarcReportMojo extends AbstractMavenReport {
             return false;
         }
         if (!xmlOutputFile.exists() || !xmlOutputFile.canRead()) {
-            getLog().info(String.format("CodeNarc report %s not found - skipping HTML report generation",
-                    xmlOutputFile.getPath()));
+            getLog().info("CodeNarc report %s not found - skipping HTML report generation"
+                    .formatted(xmlOutputFile.getPath()));
             return false;
         }
         return true;
@@ -153,7 +154,7 @@ public class CodeNarcReportMojo extends AbstractMavenReport {
             getLog().info("Parsing completed");
             return analysis;
         } catch (CodeNarcXmlParser.XmlParserException e) {
-            throw new MavenReportException(String.format("Could not parse: %s", outputFile.getAbsolutePath()), e);
+            throw new MavenReportException("Could not parse: %s".formatted(outputFile.getAbsolutePath()), e);
         }
     }
 
@@ -163,6 +164,7 @@ public class CodeNarcReportMojo extends AbstractMavenReport {
      * @return the xml output file
      */
     private File getXmlOutputFile() {
-        return new File(getXmlOutputDirectory(), "CodeNarc.xml");
+        File outputDirectory = getXmlOutputDirectory();
+        return (outputDirectory == null ? Path.of("") : outputDirectory.toPath()).resolve("CodeNarc.xml").toFile();
     }
 }

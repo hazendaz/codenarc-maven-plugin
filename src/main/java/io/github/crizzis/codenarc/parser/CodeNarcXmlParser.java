@@ -19,9 +19,9 @@ import static java.util.Map.entry;
 import static javax.xml.stream.XMLStreamConstants.*;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -64,7 +64,7 @@ public class CodeNarcXmlParser {
      *             the xml parser exception
      */
     public CodeNarcAnalysis parse(File xmlReport) throws XmlParserException {
-        try (InputStream xmlInput = new FileInputStream(xmlReport)) {
+        try (InputStream xmlInput = Files.newInputStream(xmlReport.toPath())) {
             XMLEventReader xmlEventReader = FACTORY.createFilteredReader(FACTORY.createXMLEventReader(xmlInput),
                     NodesAttributesAndCharactersOnly.filter());
             CodeNarcXmlEventProcessor processor = new CodeNarcXmlEventProcessor(xmlEventReader);

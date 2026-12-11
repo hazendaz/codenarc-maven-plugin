@@ -15,12 +15,7 @@
  */
 package io.github.crizzis.codenarc;
 
-import static java.util.Collections.emptyList;
-
 import static org.apache.commons.lang3.ArrayUtils.isEmpty;
-
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
 
 import io.github.crizzis.codenarc.integration.GroovyCompilerPluginIntegration;
 
@@ -64,9 +59,12 @@ class FileSetResolver {
      * @return the list
      */
     List<FileSet> resolveFileSets() {
-        return Lists.newArrayList(Iterables.concat(
-                scopeConfig.isIncludeMain() ? filterFileSets(obtainEffectiveMainSources()) : emptyList(),
-                scopeConfig.isIncludeTests() ? filterFileSets(obtainEffectiveTestSources()) : emptyList()));
+        return Stream.concat(
+                scopeConfig.isIncludeMain() ? filterFileSets(obtainEffectiveMainSources()).stream()
+                        : List.<FileSet>of().stream(),
+                scopeConfig.isIncludeTests() ? filterFileSets(obtainEffectiveTestSources()).stream()
+                        : List.<FileSet>of().stream())
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     /**

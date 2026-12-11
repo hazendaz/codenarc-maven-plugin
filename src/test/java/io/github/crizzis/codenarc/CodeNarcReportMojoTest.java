@@ -29,6 +29,7 @@ import io.github.crizzis.codenarc.util.Phrasify;
 
 import java.io.File;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.stream.Stream;
 
@@ -129,7 +130,7 @@ class CodeNarcReportMojoTest {
     @Test
     void canGenerateReport_shouldReturnFalse_whenSkipIsTrue() throws Exception {
         // given
-        File xmlOutput = new File(resource("sample/CodeNarc.xml").toURI());
+        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
         mojo.setXmlOutputDirectory(xmlOutput.getParentFile());
         mojo.setSkip(true);
 
@@ -146,7 +147,7 @@ class CodeNarcReportMojoTest {
     @Test
     void canGenerateReport_shouldReturnTrue_whenSkipIsFalseAndFileExists() throws Exception {
         // given
-        File xmlOutput = new File(resource("sample/CodeNarc.xml").toURI());
+        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
         mojo.setXmlOutputDirectory(xmlOutput.getParentFile());
         mojo.setSkip(false);
 
@@ -160,7 +161,7 @@ class CodeNarcReportMojoTest {
     @Test
     void canGenerateReport_shouldReturnFalse_whenCodeNarcReportFileNotExists() {
         // given
-        mojo.setXmlOutputDirectory(new File("nonexistent.xml"));
+        mojo.setXmlOutputDirectory(Path.of("nonexistent.xml").toFile());
 
         // when, then
         assertFalse(mojo.canGenerateReport());
@@ -177,8 +178,8 @@ class CodeNarcReportMojoTest {
         // given
         CodeNarcAnalysis analysis = new CodeNarcAnalysis();
         Locale locale = new Locale("en-US");
-        mojo.setXmlOutputDirectory(new File("output"));
-        when(xmlParser.parse(new File("output/CodeNarc.xml"))).thenReturn(analysis);
+        mojo.setXmlOutputDirectory(Path.of("output").toFile());
+        when(xmlParser.parse(Path.of("output/CodeNarc.xml").toFile())).thenReturn(analysis);
 
         // when
         mojo.executeReport(locale);
@@ -196,8 +197,9 @@ class CodeNarcReportMojoTest {
     @Test
     void executeReport_shouldReportError_whenXmlReportParsingError() throws Exception {
         // given
-        mojo.setXmlOutputDirectory(new File("output"));
-        when(xmlParser.parse(new File("output/CodeNarc.xml"))).thenThrow(CodeNarcXmlParser.XmlParserException.class);
+        mojo.setXmlOutputDirectory(Path.of("output").toFile());
+        when(xmlParser.parse(Path.of("output/CodeNarc.xml").toFile()))
+                .thenThrow(CodeNarcXmlParser.XmlParserException.class);
 
         // when, then
         MavenReportException thrown = assertThrows(MavenReportException.class,
