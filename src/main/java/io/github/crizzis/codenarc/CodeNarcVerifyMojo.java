@@ -26,6 +26,7 @@ import io.github.crizzis.codenarc.runner.CodeNarcRunnerFactory;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -242,13 +243,13 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
         try {
             getLog().info("Existing CodeNarc report XML found, parsing");
             Results results = codeNarcXmlParser.parse(outputFile).getResults();
-            getLog().info(String.format("Parsing completed: (p1=%d; p2=%d; p3=%d)",
+            getLog().info("Parsing completed: (p1=%d; p2=%d; p3=%d)".formatted(
                     results.getNumberOfViolationsWithPriority(PRIORITY_ONE, true),
                     results.getNumberOfViolationsWithPriority(PRIORITY_TWO, true),
                     results.getNumberOfViolationsWithPriority(PRIORITY_THREE, true)));
             return results;
         } catch (CodeNarcXmlParser.XmlParserException e) {
-            throw new MojoExecutionException(String.format("Could not parse: %s", outputFile.getAbsolutePath()), e);
+            throw new MojoExecutionException("Could not parse: %s".formatted(outputFile.getAbsolutePath()), e);
         }
     }
 
@@ -272,7 +273,8 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
      * @return the xml output file
      */
     private File getXmlOutputFile() {
-        return new File(getXmlOutputDirectory(), "CodeNarc.xml");
+        File outputDirectory = getXmlOutputDirectory();
+        return (outputDirectory == null ? Path.of("") : outputDirectory.toPath()).resolve("CodeNarc.xml").toFile();
     }
 
     /**
@@ -303,7 +305,7 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
             return FileUtils.toURLs(getAdditionalRuleSets());
         } catch (IOException e) {
             throw new MojoExecutionException(
-                    String.format("Cannot convert files: %s to URLs", (Object[]) getAdditionalRuleSets()));
+                    "Cannot convert files: %s to URLs".formatted((Object[]) getAdditionalRuleSets()));
         }
     }
 
@@ -377,9 +379,8 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
             throws MojoFailureException {
         int actualViolations = results.getNumberOfViolationsWithPriority(priority, true);
         if (threshold >= 0 && actualViolations > threshold) {
-            throw new MojoFailureException(
-                    String.format("totalPriority%dViolations exceeded threshold of %d errors with %d", priority,
-                            threshold, actualViolations));
+            throw new MojoFailureException("totalPriority%dViolations exceeded threshold of %d errors with %d"
+                    .formatted(priority, threshold, actualViolations));
         }
     }
 

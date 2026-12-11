@@ -26,6 +26,7 @@ import io.github.crizzis.codenarc.util.ProjectRoot;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -247,7 +248,7 @@ class VerifyGoalIT {
      *             the io exception
      */
     private Document parseXml(File parent, String path) throws SAXException, IOException {
-        return xmlBuilder.parse(new File(parent, path));
+        return xmlBuilder.parse((parent == null ? Path.of("") : parent.toPath()).resolve(path).toFile());
     }
 
 }

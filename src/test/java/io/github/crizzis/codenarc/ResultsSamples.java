@@ -15,8 +15,6 @@
  */
 package io.github.crizzis.codenarc;
 
-import static java.util.Collections.emptyList;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +39,7 @@ public final class ResultsSamples {
      * @return the results
      */
     public static Results emptyResults() {
-        return root(0, emptyList());
+        return root(0, List.of());
     }
 
     /**

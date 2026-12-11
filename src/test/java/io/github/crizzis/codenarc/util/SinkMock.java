@@ -178,7 +178,7 @@ public class SinkMock implements InvocationHandler {
      * @return the string
      */
     private String decreasedIndent() {
-        return StringUtils.repeat(INDENT_STRING, --indent);
+        return INDENT_STRING.repeat(Math.max(0, --indent));
     }
 
     /**
@@ -187,7 +187,7 @@ public class SinkMock implements InvocationHandler {
      * @return the string
      */
     private String currentIndent() {
-        return StringUtils.repeat(INDENT_STRING, indent);
+        return INDENT_STRING.repeat(Math.max(0, indent));
     }
 
     /**
@@ -196,7 +196,7 @@ public class SinkMock implements InvocationHandler {
      * @return the string
      */
     private String increasedIndent() {
-        return StringUtils.repeat(INDENT_STRING, indent++);
+        return INDENT_STRING.repeat(Math.max(0, indent++));
     }
 
     /**

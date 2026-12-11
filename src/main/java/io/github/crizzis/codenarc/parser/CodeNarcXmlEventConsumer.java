@@ -15,7 +15,7 @@
  */
 package io.github.crizzis.codenarc.parser;
 
-import com.google.common.collect.Iterables;
+import com.google.common.collect.MoreCollectors;
 
 import java.util.*;
 
@@ -499,7 +499,7 @@ class CodeNarcXmlEventConsumer {
         if (currentContext.size() > 1) {
             throw new IllegalStateException("Malformed XML report input, " + currentContext + " left to parse");
         }
-        return (CodeNarcAnalysis) Iterables.getOnlyElement(currentContext);
+        return (CodeNarcAnalysis) currentContext.stream().collect(MoreCollectors.onlyElement());
     }
 
     /**
