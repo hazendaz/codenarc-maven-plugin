@@ -130,7 +130,7 @@ class CodeNarcReportMojoTest {
     @Test
     void canGenerateReport_shouldReturnFalse_whenSkipIsTrue() throws Exception {
         // given
-        File xmlOutput = Path.of(resource("sample/codenarc.xml").toURI()).toFile();
+        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
         mojo.setXmlOutputDirectory(xmlOutput.getParentFile());
         mojo.setSkip(true);
 
@@ -147,7 +147,7 @@ class CodeNarcReportMojoTest {
     @Test
     void canGenerateReport_shouldReturnTrue_whenSkipIsFalseAndFileExists() throws Exception {
         // given
-        File xmlOutput = Path.of(resource("sample/codenarc.xml").toURI()).toFile();
+        File xmlOutput = Path.of(resource("sample/CodeNarc.xml").toURI()).toFile();
         mojo.setXmlOutputDirectory(xmlOutput.getParentFile());
         mojo.setSkip(false);
 
