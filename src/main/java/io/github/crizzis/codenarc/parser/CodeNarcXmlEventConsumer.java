@@ -47,6 +47,12 @@ class CodeNarcXmlEventConsumer {
     private final Deque<Object> currentContext = new ArrayDeque<>();
 
     /**
+     * Instantiates a new code narc xml event consumer.
+     */
+    CodeNarcXmlEventConsumer() {
+    }
+
+    /**
      * Gets the ignored tags.
      *
      * @return the ignored tags
@@ -524,6 +530,12 @@ class CodeNarcXmlEventConsumer {
     private static class SourceDirectoryHolder implements TextHolder {
         /** The value. */
         private String value;
+
+        /**
+         * Instantiates a new source directory holder.
+         */
+        private SourceDirectoryHolder() {
+        }
     }
 
     /**
@@ -535,6 +547,12 @@ class CodeNarcXmlEventConsumer {
     private static class SourceLineHolder implements TextHolder {
         /** The value. */
         private String value;
+
+        /**
+         * Instantiates a new source line holder.
+         */
+        private SourceLineHolder() {
+        }
     }
 
     /**
@@ -546,6 +564,12 @@ class CodeNarcXmlEventConsumer {
     private static class MessageHolder implements TextHolder {
         /** The value. */
         private String value;
+
+        /**
+         * Instantiates a new message holder.
+         */
+        private MessageHolder() {
+        }
     }
 
     /**
@@ -559,6 +583,12 @@ class CodeNarcXmlEventConsumer {
         private String name;
         /** The violations. */
         private List<Violation> violations = new ArrayList<>();
+
+        /**
+         * Instantiates a new file results holder.
+         */
+        private FileResultsHolder() {
+        }
 
         /**
          * To file results.

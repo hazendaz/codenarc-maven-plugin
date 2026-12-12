@@ -168,6 +168,15 @@ public class CodeNarcGoalIT {
         assertFalse(Files.exists(projectRoot.toPath().resolve("target/reports/codenarc.html")));
     }
 
+    /**
+     * Help should list goals without parameter details by default.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/verify-minimal-config-no-violations")
     void help_shouldListGoalsWithoutParameterDetails_byDefault(@ProjectRoot File projectRoot) throws Exception {
         String output = outputOf(executeMaven(projectRoot, "codenarc:help"));
@@ -181,6 +190,15 @@ public class CodeNarcGoalIT {
         assertFalse(Files.exists(projectRoot.toPath().resolve("target/CodeNarc.xml")));
     }
 
+    /**
+     * Help should show parameter details for selected goal.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/verify-minimal-config-no-violations")
     void help_shouldShowParameterDetailsForSelectedGoal(@ProjectRoot File projectRoot) throws Exception {
         String output = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=verify", "-Ddetail=true"));
@@ -198,6 +216,15 @@ public class CodeNarcGoalIT {
         assertThat(output, containsString("User property: codenarc.xmlOutput"));
     }
 
+    /**
+     * Help should not list goals when selected goal does not exist.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/verify-minimal-config-no-violations")
     void help_shouldNotListGoals_whenSelectedGoalDoesNotExist(@ProjectRoot File projectRoot) throws Exception {
         String output = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=missing", "-Ddetail=true"));
@@ -209,6 +236,15 @@ public class CodeNarcGoalIT {
         assertThat(output, not(containsString("Available parameters:")));
     }
 
+    /**
+     * Help should respect formatting and fall back for invalid values.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
     @MavenProjectTest("/projects/verify-minimal-config-no-violations")
     void help_shouldRespectFormattingAndFallBackForInvalidValues(@ProjectRoot File projectRoot) throws Exception {
         String defaultOutput = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=help", "-Ddetail=true"));
@@ -229,10 +265,26 @@ public class CodeNarcGoalIT {
         assertThat(customOutput, containsString("indentSize (Default: 2)"));
     }
 
+    /**
+     * Output of.
+     *
+     * @param result
+     *            the result
+     *
+     * @return the string
+     */
     private String outputOf(ExecutorResult result) {
         return result.stdOutString().orElse("") + result.stdErrString().orElse("");
     }
 
+    /**
+     * Help text.
+     *
+     * @param output
+     *            the output
+     *
+     * @return the string
+     */
     private String helpText(String output) {
         int start = output.indexOf("[INFO] CodeNarc Maven Plugin ");
         int end = output.indexOf("[INFO] ------------------------------------------------------------------------",
@@ -251,6 +303,8 @@ public class CodeNarcGoalIT {
      *
      * @throws Exception
      *             the exception
+     *
+     * @return the executor result
      */
     private ExecutorResult executeMaven(File projectRoot, String... goals) throws Exception {
         try (ExecutorHelper executor = ExecutorHelper

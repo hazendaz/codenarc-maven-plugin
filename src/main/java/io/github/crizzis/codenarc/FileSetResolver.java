@@ -54,6 +54,12 @@ class FileSetResolver {
     private final MavenSession session;
 
     /**
+     * Instantiates a new file set resolver.
+     */
+    FileSetResolver() {
+    }
+
+    /**
      * Resolve file sets.
      *
      * @return the list
@@ -179,6 +185,12 @@ class FileSetResolver {
      */
     @SuppressWarnings("unused")
     static class FileSetResolverBuilder {
+
+        /**
+         * Instantiates a new file set resolver builder.
+         */
+        FileSetResolverBuilder() {
+        }
 
         /**
          * Resolve file sets.

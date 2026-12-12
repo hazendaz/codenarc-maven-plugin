@@ -44,6 +44,12 @@ public class CodeNarcAnalysis {
     private List<String> sourceDirectories = new ArrayList<>();
 
     /**
+     * Instantiates a new code narc analysis.
+     */
+    public CodeNarcAnalysis() {
+    }
+
+    /**
      * Add source directory.
      *
      * @param sourceDirectory

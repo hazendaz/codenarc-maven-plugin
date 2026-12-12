@@ -44,6 +44,12 @@ class ResultWalker {
     private final Deque<Results> toVisit = new ArrayDeque<>();
 
     /**
+     * Instantiates a new result walker.
+     */
+    ResultWalker() {
+    }
+
+    /**
      * Walk.
      *
      * @param results

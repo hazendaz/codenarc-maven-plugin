@@ -30,6 +30,12 @@ public class Phrasify implements DisplayNameGenerator {
     /** The wrapped. */
     private final Standard wrapped = new Standard();
 
+    /**
+     * Instantiates a new phrasify.
+     */
+    public Phrasify() {
+    }
+
     @Override
     public String generateDisplayNameForClass(Class<?> testClass) {
         return wrapped.generateDisplayNameForClass(testClass);

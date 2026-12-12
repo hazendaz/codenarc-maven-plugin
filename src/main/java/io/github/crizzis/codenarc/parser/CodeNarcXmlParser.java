@@ -53,6 +53,12 @@ public class CodeNarcXmlParser {
     private static final XMLInputFactory FACTORY = XMLInputFactory.newInstance();
 
     /**
+     * Instantiates a new code narc xml parser.
+     */
+    public CodeNarcXmlParser() {
+    }
+
+    /**
      * Parse.
      *
      * @param xmlReport
@@ -108,6 +114,12 @@ public class CodeNarcXmlParser {
                 entry("Package", consumer::consumeStartPackage), entry("File", consumer::consumeStartFile),
                 entry("Violation", consumer::consumeStartViolation),
                 entry("SourceLine", consumer::consumeStartSourceLine), entry("Message", consumer::consumeStartMessage));
+
+        /**
+         * Instantiates a new code narc xml event processor.
+         */
+        private CodeNarcXmlEventProcessor() {
+        }
 
         /**
          * Process.
@@ -217,6 +229,12 @@ public class CodeNarcXmlParser {
         /** The ignored events. */
         private static final List<Integer> IGNORED_EVENTS = List.of(START_DOCUMENT, END_DOCUMENT, ENTITY_DECLARATION,
                 ENTITY_REFERENCE, COMMENT, PROCESSING_INSTRUCTION, NAMESPACE, SPACE, NOTATION_DECLARATION);
+
+        /**
+         * Instantiates a new nodes attributes and characters only.
+         */
+        private NodesAttributesAndCharactersOnly() {
+        }
 
         /**
          * Filter.

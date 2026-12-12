@@ -50,6 +50,12 @@ public class MavenProjectTestExtension
     /** The model. */
     public static final String MODEL = "model";
 
+    /**
+     * Instantiates a new maven project test extension.
+     */
+    public MavenProjectTestExtension() {
+    }
+
     @Override
     public void afterTestExecution(ExtensionContext context) throws Exception {
         ExtensionContext.Store methodScopedStore = getMethodScopedStore(context);

@@ -31,6 +31,12 @@ import org.codenarc.report.XmlReportWriter;
 public class CodeNarcRunnerFactory {
 
     /**
+     * Instantiates a new code narc runner factory.
+     */
+    public CodeNarcRunnerFactory() {
+    }
+
+    /**
      * New code narc runner.
      *
      * @param config

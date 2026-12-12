@@ -49,6 +49,12 @@ public class SinkMock implements InvocationHandler {
     private int indent;
 
     /**
+     * Instantiates a new sink mock.
+     */
+    public SinkMock() {
+    }
+
+    /**
      * Initialize.
      *
      * @return the sink

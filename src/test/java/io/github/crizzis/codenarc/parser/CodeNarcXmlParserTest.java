@@ -48,6 +48,12 @@ class CodeNarcXmlParserTest {
     private CodeNarcXmlParser parser = new CodeNarcXmlParser();
 
     /**
+     * Instantiates a new code narc xml parser test.
+     */
+    CodeNarcXmlParserTest() {
+    }
+
+    /**
      * Should build correct results when valid xml input.
      *
      * @param fileName

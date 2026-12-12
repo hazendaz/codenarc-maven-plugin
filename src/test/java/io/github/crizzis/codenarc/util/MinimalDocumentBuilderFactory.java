@@ -27,6 +27,12 @@ import lombok.experimental.UtilityClass;
 public class MinimalDocumentBuilderFactory {
 
     /**
+     * Instantiates a new minimal document builder factory.
+     */
+    public MinimalDocumentBuilderFactory() {
+    }
+
+    /**
      * New minimal instance.
      *
      * @return the document builder factory

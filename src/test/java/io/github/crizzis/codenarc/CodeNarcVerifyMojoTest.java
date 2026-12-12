@@ -80,6 +80,12 @@ class CodeNarcVerifyMojoTest {
     private ArgumentCaptor<CodeNarcConfig> config = ArgumentCaptor.forClass(CodeNarcConfig.class);
 
     /**
+     * Instantiates a new code narc verify mojo test.
+     */
+    CodeNarcVerifyMojoTest() {
+    }
+
+    /**
      * Setup.
      */
     @BeforeEach

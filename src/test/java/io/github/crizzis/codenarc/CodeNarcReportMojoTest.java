@@ -54,6 +54,12 @@ class CodeNarcReportMojoTest {
     private CodeNarcReportMojo mojo = initializeMojo();
 
     /**
+     * Instantiates a new code narc report mojo test.
+     */
+    CodeNarcReportMojoTest() {
+    }
+
+    /**
      * Initialize mojo.
      *
      * @return the code narc report mojo

@@ -44,4 +44,10 @@ public class CodeNarcConfig {
     private final boolean generateXmlReport;
     /** The rule sets. */
     private final List<String> ruleSets;
+
+    /**
+     * Instantiates a new code narc config.
+     */
+    public CodeNarcConfig() {
+    }
 }

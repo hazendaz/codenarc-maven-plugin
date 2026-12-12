@@ -51,6 +51,12 @@ public class CodeNarcReportGenerator implements Localizable {
     private final ResultWalker resultWalker = new ResultWalker();
 
     /**
+     * Instantiates a new code narc report generator.
+     */
+    public CodeNarcReportGenerator() {
+    }
+
+    /**
      * Generate.
      *
      * @param input
@@ -353,5 +359,11 @@ public class CodeNarcReportGenerator implements Localizable {
 
         /** The current package. */
         private Results currentPackage;
+
+        /**
+         * Instantiates a new current package context.
+         */
+        private CurrentPackageContext() {
+        }
     }
 }

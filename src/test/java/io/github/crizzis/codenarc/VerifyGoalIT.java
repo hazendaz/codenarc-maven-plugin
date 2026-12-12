@@ -392,6 +392,14 @@ class VerifyGoalIT {
         return xmlBuilder.parse((parent == null ? Path.of("") : parent.toPath()).resolve(path).toFile());
     }
 
+    /**
+     * Get output.
+     *
+     * @param result
+     *            the result
+     *
+     * @return the string
+     */
     private String getOutput(ExecutorResult result) {
         return result.stdOutString().orElse("") + result.stdErrString().orElse("");
     }
