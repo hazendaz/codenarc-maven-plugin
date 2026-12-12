@@ -308,7 +308,7 @@ class CodeNarcVerifyMojoTest {
         mojo.execute();
 
         // then
-        assertEquals(config.getValue().getOutputFile(), Path.of("output/codenarc.xml").toFile());
+        assertEquals(Path.of("output/CodeNarc.xml").toFile(), config.getValue().getOutputFile());
     }
 
     /**

@@ -179,7 +179,7 @@ class CodeNarcReportMojoTest {
         CodeNarcAnalysis analysis = new CodeNarcAnalysis();
         Locale locale = new Locale("en-US");
         mojo.setXmlOutputDirectory(Path.of("output").toFile());
-        when(xmlParser.parse(Path.of("output/codenarc.xml").toFile())).thenReturn(analysis);
+        when(xmlParser.parse(Path.of("output/CodeNarc.xml").toFile())).thenReturn(analysis);
 
         // when
         mojo.executeReport(locale);
@@ -198,7 +198,7 @@ class CodeNarcReportMojoTest {
     void executeReport_shouldReportError_whenXmlReportParsingError() throws Exception {
         // given
         mojo.setXmlOutputDirectory(Path.of("output").toFile());
-        when(xmlParser.parse(Path.of("output/codenarc.xml").toFile()))
+        when(xmlParser.parse(Path.of("output/CodeNarc.xml").toFile()))
                 .thenThrow(CodeNarcXmlParser.XmlParserException.class);
 
         // when, then
