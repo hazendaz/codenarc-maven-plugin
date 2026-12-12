@@ -1,10 +1,11 @@
 ## Custom Rule Sets
 
-By default, CodeNarc Maven Plugin uses the [*Basic*](https://codenarc.github.io/CodeNarc/codenarc-rules-basic.html), [*Exceptions*](https://codenarc.github.io/CodeNarc/codenarc-rules-exceptions.html), and [*Imports*](https://codenarc.github.io/CodeNarc/codenarc-rules-imports.html) rule sets in the analysis.
-However, this default setting can be overriden by specifying both standard CodeNarc rule sets as well as user-defined ones.
+By default, the plugin uses CodeNarc's
+[Basic](https://codenarc.github.io/CodeNarc/codenarc-rules-basic.html),
+[Exceptions](https://codenarc.github.io/CodeNarc/codenarc-rules-exceptions.html), and
+[Imports](https://codenarc.github.io/CodeNarc/codenarc-rules-imports.html) rule sets.
 
-To override the default rule sets, you can use the `<defaultRulesets>` configuration parameter.
-You can also use `<additionalRuleSets>` to specify user-defined rule sets. The two options can be combined, as shown in the following example:
+Use `<defaultRuleSets>` to replace the defaults and `<additionalRuleSets>` to append custom ruleset files.
 
 ```xml
 <plugin>
@@ -25,11 +26,12 @@ You can also use `<additionalRuleSets>` to specify user-defined rule sets. The t
             <defaultRuleSet>rulesets/groovyism.xml</defaultRuleSet>
         </defaultRuleSets>
         <additionalRuleSets>
-            <additionalRuleSet>custom.xml</additionalRuleSet>
+            <additionalRuleSet>${project.basedir}/config/custom-rules.xml</additionalRuleSet>
         </additionalRuleSets>
     </configuration>
 </plugin>
 ```
-The above configuration will cause the plugin to use both the standard `formatting.xml`, `comments.xml`, and `groovyism.xml` (**instead** of the default setting) and the user-defined `custom.xml` rule set file (defined in the project root directory).
+This configuration replaces the three default rulesets with Formatting, Comments, and Groovyism, then appends
+`config/custom-rules.xml`. Entries in `additionalRuleSets` must be files visible to the Maven build.
 
 A detailed reference of the standard CodeNarc rule sets you can use can be found on the [CodeNarc website](https://codenarc.github.io/CodeNarc/codenarc-rule-index.html). It also shows [how to create a rule set](https://codenarc.github.io/CodeNarc/codenarc-creating-ruleset.html).

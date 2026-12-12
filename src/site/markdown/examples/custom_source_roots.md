@@ -7,6 +7,7 @@ If you need to include additional sources in the analysis, or use a nonstandard 
 <plugin>
     <groupId>com.github.hazendaz.maven</groupId>
     <artifactId>codenarc-maven-plugin</artifactId>
+    <version>1.0.0</version>
     <executions>
         <execution>
             <goals>
@@ -35,29 +36,38 @@ If you need to include additional sources in the analysis, or use a nonstandard 
     </configuration>
 </plugin>
 ```
-Note that while the element type of `<sources>` and `<testSources>` is a [`FileSet`](https://maven.apache.org/shared/file-management/fileset.html), only the `<directory>`, `<includes>`, and `<excludes>` have any effect.
+Note that `<sources>` and `<testSources>` use Maven [`FileSet`](https://maven.apache.org/shared/file-management/fileset.html)
+entries. The plugin uses the `<directory>`, `<includes>`, and `<excludes>` fields.
 
-The `<sources>` and `<testSources>` properties combine with `<includes>` and `<excludes>`. In other words, the following configurations:
+Global `<includes>` and `<excludes>` patterns are appended to every configured source `FileSet`. For example:
 
 ```xml
-<sources>
-    <fileSet>
-        <directory>src/main/additional</directory>
-    </fileSet>
-    <exludes>
-        <exclude>**/*.gr</exclude>
-    </exludes>
-</sources>
+<configuration>
+    <excludes>
+        <exclude>**/generated/**</exclude>
+    </excludes>
+    <sources>
+        <fileSet>
+            <directory>src/main/additional</directory>
+        </fileSet>
+    </sources>
+</configuration>
 ```
-and:
+
+The excludes can instead be declared in the `FileSet` itself when the pattern applies only to that root:
+
 ```xml
-<sources>
-    <fileSet>
-        <directory>src/main/additional</directory>
-        <exludes>
-            <exclude>**/*.gr</exclude>
-        </exludes>
-    </fileSet>
-</sources>
+<configuration>
+    <sources>
+        <fileSet>
+            <directory>src/main/additional</directory>
+            <excludes>
+                <exclude>**/generated/**</exclude>
+            </excludes>
+        </fileSet>
+    </sources>
+</configuration>
 ```
-are equivalent. Also note that if you do not override the `<includes>` property, the default `**/*.groovy` is still in effect, meaning that it will apply to all custom filesets **in addition** to fileset-specific rules.
+Both approaches exclude matching `generated` directories from the named root. The plugin combines global and
+`FileSet` patterns. The default global include `**/*.groovy` remains active unless overridden, so a narrower
+`FileSet` include alone will not restrict it.
