@@ -91,6 +91,51 @@ class VerifyGoalIT {
     }
 
     /**
+     * Verify should analyze test sources without main sources when configured.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @MavenProjectTest("/projects/verify-minimal-config-no-violations")
+    void verifyMinimalConfig_shouldAnalyzeTestSourcesOnly_whenConfigured(@ProjectRoot File projectRoot)
+            throws Exception {
+        // when
+        ExecutorResult result = executeMaven(projectRoot, "-Dcodenarc.includeMain=false",
+                "-Dcodenarc.includeTests=true", "verify");
+
+        // then
+        assertTrue(result.success(), getOutput(result));
+        Document codeNarcReport = parseXml(projectRoot, "target/CodeNarc.xml");
+        assertThat(codeNarcReport, includesSourceDirectory(1, "src/test/groovy"));
+        assertThat(codeNarcReport, includesFile("TestClassWithTestSourceViolations.groovy"));
+        assertThat(codeNarcReport, not(includesFile("TestClassWithoutViolations.groovy")));
+    }
+
+    /**
+     * Verify should continue analysis without writing XML when output is disabled.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @MavenProjectTest("/projects/verify-minimal-config-violations-above-threshold")
+    void verifyMinimalConfig_shouldEnforceThreshold_whenXmlOutputDisabled(@ProjectRoot File projectRoot)
+            throws Exception {
+        // when
+        ExecutorResult result = executeMaven(projectRoot, "-Dcodenarc.xmlOutput=false", "verify");
+
+        // then
+        assertFalse(result.success());
+        assertOutputContains(result, "totalPriority2Violations exceeded threshold of 3 errors with 5");
+        assertFalse(Files.exists(projectRoot.toPath().resolve("target/CodeNarc.xml")));
+    }
+
+    /**
      * Verify minimal config should fail when violations above threshold.
      *
      * @param projectRoot
@@ -144,6 +189,28 @@ class VerifyGoalIT {
     }
 
     /**
+     * Verify should report an analysis error when a custom ruleset cannot be loaded.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @MavenProjectTest("/projects/verify-custom-config")
+    void verifyCustomConfig_shouldFailClearly_whenRulesetIsMalformed(@ProjectRoot File projectRoot) throws Exception {
+        // given
+        Files.writeString(projectRoot.toPath().resolve("custom.xml"), "<ruleset>");
+
+        // when
+        ExecutorResult result = executeMaven(projectRoot, "codenarc:verify");
+
+        // then
+        assertFalse(result.success());
+        assertOutputContains(result, "Failed to execute CodeNarc analysis");
+    }
+
+    /**
      * Verify custom config should not run when execution skipped.
      *
      * @param projectRoot
@@ -191,6 +258,30 @@ class VerifyGoalIT {
         assertFalse(consumeResult.success());
         assertOutputContains(consumeResult, "Parsing completed: (p1=0; p2=5; p3=0)");
         assertOutputContains(consumeResult, "totalPriority2Violations exceeded threshold of 3 errors with 5");
+    }
+
+    /**
+     * Verify should report a useful error when an existing report is malformed.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @MavenProjectTest("/projects/verify-preexisting-report")
+    void verifyPreexistingReport_shouldFailClearly_whenMalformed(@ProjectRoot File projectRoot) throws Exception {
+        // given
+        Path report = projectRoot.toPath().resolve("target/CodeNarc.xml");
+        Files.createDirectories(report.getParent());
+        Files.writeString(report, "<CodeNarc version=\"test\"><Unexpected /></CodeNarc>");
+
+        // when
+        ExecutorResult result = executeMaven(projectRoot, "codenarc:verify@consume-report");
+
+        // then
+        assertFalse(result.success());
+        assertOutputContains(result, "Could not parse:");
     }
 
     /**

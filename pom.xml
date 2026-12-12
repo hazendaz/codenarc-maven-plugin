@@ -95,6 +95,7 @@
         <jacoco.minimum.coverage>0.69</jacoco.minimum.coverage>
 
         <!-- Surefire Setup -->
+        <skip.surefire>false</skip.surefire>
         <argLine>-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
     </properties>
 
@@ -400,6 +401,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <skip>${skip.surefire}</skip>
                     <argLine>${argLine} @{jacoco.agent}</argLine>
                 </configuration>
             </plugin>
