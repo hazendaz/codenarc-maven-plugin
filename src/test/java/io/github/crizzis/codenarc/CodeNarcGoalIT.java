@@ -138,9 +138,16 @@ public class CodeNarcGoalIT {
     private void executeMaven(File projectRoot, String... goals) throws Exception {
         try (ExecutorHelper executor = ExecutorHelper
                 .forMavenInstallation(ExecutorRequest.discoverInstallationDirectory(), ExecutorHelper.Mode.FORKED)) {
-            ExecutorRequest request = ExecutorRequest.mavenBuilder().cwd(projectRoot.toPath()).arguments(goals)
-                    .grabOutputAsString(true).build();
+            ExecutorRequest.Builder requestBuilder = ExecutorRequest.mavenBuilder().cwd(projectRoot.toPath())
+                    .arguments(goals).grabOutputAsString(true);
 
+            String jacocoAgent = System.getProperty("jacoco.agent");
+
+            if (jacocoAgent != null && !jacocoAgent.isBlank()) {
+                requestBuilder.jvmArgument(jacocoAgent);
+            }
+
+            ExecutorRequest request = requestBuilder.build();
             ExecutorResult result = executor.execute(request);
             String output = result.stdOutString().orElse("") + result.stdErrString().orElse("");
 

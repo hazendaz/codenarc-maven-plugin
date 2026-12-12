@@ -209,9 +209,16 @@ class VerifyGoalIT {
     private ExecutorResult executeMaven(File projectRoot, String... arguments) throws Exception {
         try (ExecutorHelper executor = ExecutorHelper
                 .forMavenInstallation(ExecutorRequest.discoverInstallationDirectory(), ExecutorHelper.Mode.FORKED)) {
-            ExecutorRequest request = ExecutorRequest.mavenBuilder().cwd(projectRoot.toPath()).arguments(arguments)
-                    .grabOutputAsString(true).build();
-            return executor.execute(request);
+            ExecutorRequest.Builder requestBuilder = ExecutorRequest.mavenBuilder().cwd(projectRoot.toPath())
+                    .arguments(arguments).grabOutputAsString(true);
+
+            String jacocoAgent = System.getProperty("jacoco.agent");
+
+            if (jacocoAgent != null && !jacocoAgent.isBlank()) {
+                requestBuilder.jvmArgument(jacocoAgent);
+            }
+
+            return executor.execute(requestBuilder.build());
         }
     }
 
