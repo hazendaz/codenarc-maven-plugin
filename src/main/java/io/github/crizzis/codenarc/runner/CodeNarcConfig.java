@@ -45,9 +45,4 @@ public class CodeNarcConfig {
     /** The rule sets. */
     private final List<String> ruleSets;
 
-    /**
-     * Instantiates a new code narc config.
-     */
-    public CodeNarcConfig() {
-    }
 }

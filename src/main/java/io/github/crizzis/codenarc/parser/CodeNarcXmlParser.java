@@ -116,12 +116,6 @@ public class CodeNarcXmlParser {
                 entry("SourceLine", consumer::consumeStartSourceLine), entry("Message", consumer::consumeStartMessage));
 
         /**
-         * Instantiates a new code narc xml event processor.
-         */
-        private CodeNarcXmlEventProcessor() {
-        }
-
-        /**
          * Process.
          *
          * @throws XMLStreamException

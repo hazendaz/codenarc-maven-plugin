@@ -54,12 +54,6 @@ class FileSetResolver {
     private final MavenSession session;
 
     /**
-     * Instantiates a new file set resolver.
-     */
-    FileSetResolver() {
-    }
-
-    /**
      * Resolve file sets.
      *
      * @return the list

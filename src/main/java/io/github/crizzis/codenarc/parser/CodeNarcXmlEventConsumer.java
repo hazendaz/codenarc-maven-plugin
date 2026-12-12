@@ -530,12 +530,6 @@ class CodeNarcXmlEventConsumer {
     private static class SourceDirectoryHolder implements TextHolder {
         /** The value. */
         private String value;
-
-        /**
-         * Instantiates a new source directory holder.
-         */
-        private SourceDirectoryHolder() {
-        }
     }
 
     /**
@@ -547,12 +541,6 @@ class CodeNarcXmlEventConsumer {
     private static class SourceLineHolder implements TextHolder {
         /** The value. */
         private String value;
-
-        /**
-         * Instantiates a new source line holder.
-         */
-        private SourceLineHolder() {
-        }
     }
 
     /**
@@ -564,12 +552,6 @@ class CodeNarcXmlEventConsumer {
     private static class MessageHolder implements TextHolder {
         /** The value. */
         private String value;
-
-        /**
-         * Instantiates a new message holder.
-         */
-        private MessageHolder() {
-        }
     }
 
     /**
