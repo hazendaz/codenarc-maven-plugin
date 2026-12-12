@@ -33,6 +33,7 @@
     <packaging>pom</packaging>
 
     <properties>
+        <!-- NOTE: Changes doesn't currently have skip so its still being used during coveralls github action run. -->
         <changes.skip>true</changes.skip>
         <dependency-check.skip>true</dependency-check.skip>
     </properties>
