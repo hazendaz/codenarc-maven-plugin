@@ -34,12 +34,6 @@ import org.codenarc.rule.Violation;
 public final class ResultsSamples {
 
     /**
-     * Instantiates a new results samples.
-     */
-    public ResultsSamples() {
-    }
-
-    /**
      * Empty results.
      *
      * @return the results
