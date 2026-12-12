@@ -20,6 +20,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasXPath;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import io.github.crizzis.codenarc.util.MavenProjectTest;
 import io.github.crizzis.codenarc.util.MinimalDocumentBuilderFactory;
@@ -125,6 +126,122 @@ public class CodeNarcGoalIT {
     }
 
     /**
+     * Codenarc should skip report generation when configured to skip.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @MavenProjectTest("/projects/codenarc-custom-config")
+    void codenarcCustomConfig_shouldSkipExecution_whenSkipEnabled(@ProjectRoot File projectRoot) throws Exception {
+        // when
+        ExecutorResult result = executeMaven(projectRoot, "-Dcodenarc.skip=true", "site");
+
+        // then
+        assertThat(result.stdOutString().orElse("") + result.stdErrString().orElse(""),
+                containsString("Plugin execution skipped"));
+        assertFalse(Files.exists(projectRoot.toPath().resolve("target/reports/CodeNarc.xml")));
+        assertFalse(Files.exists(projectRoot.toPath().resolve("target/site/codenarc.html")));
+    }
+
+    /**
+     * Codenarc should skip HTML report generation when XML output is disabled.
+     *
+     * @param projectRoot
+     *            the project root
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @MavenProjectTest("/projects/codenarc-custom-config")
+    void codenarcCustomConfig_shouldSkipHtmlReport_whenXmlOutputDisabled(@ProjectRoot File projectRoot)
+            throws Exception {
+        // when
+        ExecutorResult result = executeMaven(projectRoot, "-Dcodenarc.xmlOutput=false", "codenarc:codenarc");
+
+        // then
+        assertThat(result.stdOutString().orElse("") + result.stdErrString().orElse(""),
+                containsString("not found - skipping HTML report generation"));
+        assertFalse(Files.exists(projectRoot.toPath().resolve("target/reports/CodeNarc.xml")));
+        assertFalse(Files.exists(projectRoot.toPath().resolve("target/reports/codenarc.html")));
+    }
+
+    @MavenProjectTest("/projects/verify-minimal-config-no-violations")
+    void help_shouldListGoalsWithoutParameterDetails_byDefault(@ProjectRoot File projectRoot) throws Exception {
+        String output = outputOf(executeMaven(projectRoot, "codenarc:help"));
+
+        assertThat(output, containsString("CodeNarc Maven Plugin 1.0.0-SNAPSHOT"));
+        assertThat(output, containsString("This plugin has 3 goals:"));
+        assertThat(output, containsString("\ncodenarc:codenarc\n"));
+        assertThat(output, containsString("\ncodenarc:help\n"));
+        assertThat(output, containsString("\ncodenarc:verify\n"));
+        assertThat(output, not(containsString("Available parameters:")));
+        assertFalse(Files.exists(projectRoot.toPath().resolve("target/CodeNarc.xml")));
+    }
+
+    @MavenProjectTest("/projects/verify-minimal-config-no-violations")
+    void help_shouldShowParameterDetailsForSelectedGoal(@ProjectRoot File projectRoot) throws Exception {
+        String output = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=verify", "-Ddetail=true"));
+
+        assertThat(output, containsString("\ncodenarc:verify\n"));
+        assertThat(output, not(containsString("\ncodenarc:codenarc\n")));
+        assertThat(output, not(containsString("\ncodenarc:help\n")));
+        assertThat(output, not(containsString("This plugin has 3 goals:")));
+        assertThat(output, containsString("Available parameters:"));
+        assertThat(output, containsString("includeTests (Default: false)"));
+        assertThat(output, containsString("maxPriority2Violations (Default: -1)"));
+        assertThat(output, containsString("User property: codenarc.maxPriority2Violations"));
+        assertThat(output, containsString("xmlOutput (Default: true)"));
+        assertThat(output, containsString("Required: Yes"));
+        assertThat(output, containsString("User property: codenarc.xmlOutput"));
+    }
+
+    @MavenProjectTest("/projects/verify-minimal-config-no-violations")
+    void help_shouldNotListGoals_whenSelectedGoalDoesNotExist(@ProjectRoot File projectRoot) throws Exception {
+        String output = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=missing", "-Ddetail=true"));
+
+        assertThat(output, containsString("CodeNarc Maven Plugin 1.0.0-SNAPSHOT"));
+        assertThat(output, not(containsString("\ncodenarc:codenarc\n")));
+        assertThat(output, not(containsString("\ncodenarc:help\n")));
+        assertThat(output, not(containsString("\ncodenarc:verify\n")));
+        assertThat(output, not(containsString("Available parameters:")));
+    }
+
+    @MavenProjectTest("/projects/verify-minimal-config-no-violations")
+    void help_shouldRespectFormattingAndFallBackForInvalidValues(@ProjectRoot File projectRoot) throws Exception {
+        String defaultOutput = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=help", "-Ddetail=true"));
+        String invalidOutput = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=help", "-Ddetail=true",
+                "-DlineLength=0", "-DindentSize=-1"));
+        String customOutput = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=help", "-Ddetail=true",
+                "-DlineLength=48", "-DindentSize=4"));
+
+        assertThat(invalidOutput,
+                containsString("The parameter 'lineLength' should be positive, using '80' as default."));
+        assertThat(invalidOutput,
+                containsString("The parameter 'indentSize' should be positive, using '2' as default."));
+        assertThat(helpText(invalidOutput), equalTo(helpText(defaultOutput)));
+        assertThat(customOutput, containsString("\n        detail (Default: false)\n"));
+        assertThat(customOutput, containsString(
+                "\n            If true, display all settable\n" + "            properties for each goal.\n"));
+        assertThat(customOutput, containsString("lineLength (Default: 80)"));
+        assertThat(customOutput, containsString("indentSize (Default: 2)"));
+    }
+
+    private String outputOf(ExecutorResult result) {
+        return result.stdOutString().orElse("") + result.stdErrString().orElse("");
+    }
+
+    private String helpText(String output) {
+        int start = output.indexOf("[INFO] CodeNarc Maven Plugin ");
+        int end = output.indexOf("[INFO] ------------------------------------------------------------------------",
+                start);
+        assertThat("Help output is missing", start >= 0 && end > start, equalTo(true));
+        return output.substring(start, end);
+    }
+
+    /**
      * Execute Maven.
      *
      * @param projectRoot
@@ -135,7 +252,7 @@ public class CodeNarcGoalIT {
      * @throws Exception
      *             the exception
      */
-    private void executeMaven(File projectRoot, String... goals) throws Exception {
+    private ExecutorResult executeMaven(File projectRoot, String... goals) throws Exception {
         try (ExecutorHelper executor = ExecutorHelper
                 .forMavenInstallation(ExecutorRequest.discoverInstallationDirectory(), ExecutorHelper.Mode.FORKED)) {
             ExecutorRequest.Builder requestBuilder = ExecutorRequest.mavenBuilder().cwd(projectRoot.toPath())
@@ -153,6 +270,7 @@ public class CodeNarcGoalIT {
 
             assertThat("Maven execution failed:\n" + output, result.success(), equalTo(true));
             assertThat("Maven reported errors:\n" + output, output, not(containsString("[ERROR]")));
+            return result;
         }
     }
 
