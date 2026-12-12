@@ -2,6 +2,7 @@
 
 [![Java CI](https://github.com/hazendaz/codenarc-maven-plugin/workflows/Java%20CI/badge.svg)](https://github.com/hazendaz/codenarc-maven-plugin/actions?query=workflow%3A%22Java+CI%22)
 [![Coverage Status](https://coveralls.io/repos/github/hazendaz/codenarc-maven-plugin/badge.svg?branch=master)](https://coveralls.io/github/hazendaz/codenarc-maven-plugin?branch=master)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue?logo=github)](https://hazendaz.github.io/codenarc-maven-plugin/)
 [![Maven Central](https://img.shields.io/maven-central/v/com.github.hazendaz.maven/codenarc-maven-plugin.svg)](https://central.sonatype.com/artifact/com.github.hazendaz.maven/codenarc-maven-plugin)
 [![Apache 2](https://img.shields.io/badge/license-Apache%202-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
