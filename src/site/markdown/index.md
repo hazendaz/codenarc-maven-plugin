@@ -1,27 +1,30 @@
 ## CodeNarc Maven Plugin
 
-The CodeNarc Maven Plugin provides a way to incorporate the [CodeNarc](https://codenarc.github.io/CodeNarc/) static Groovy analysis tool into your Maven build.
-It can be used either as a reporting or a regular plugin, with optional HTML report generation. See a [sample generated report](./sample/codenarc.html) here.
+The CodeNarc Maven Plugin runs [CodeNarc](https://codenarc.github.io/CodeNarc/) against Groovy sources in a Maven build.
+It can write a CodeNarc XML report, enforce priority-based violation thresholds, and generate an HTML report for Maven
+Site. The plugin supplies CodeNarc 4.0.0 and Groovy 6.0.1.
 
-The current version of the plugin uses [CodeNarc 1.5](https://mvnrepository.com/artifact/org.codenarc/CodeNarc/1.5).
+Java 17 or newer and Maven 3.9.0 or newer are required. See [Usage](usage.html) for installation and configuration.
+The [FAQ](faq.html) covers common version and configuration questions.
 
-Feel free to report bugs and submit feature requests to [GitHub](https://github.com/hazendaz/codenarc-maven-plugin/issues).
+### Goals overview
 
-### Goals Overview
+The plugin provides these goals:
 
-The CodeNarc Maven Plugin has two goals:
-
-* [codenarc:verify](verify-mojo.html) - performs CodeNarc analysis, and optionally fails the build if specified quality criteria are not met
-* [codenarc:codenarc](codenarc-mojo.html) - creates a CodeNarc report (implies the execution of the `codenarc:verify` goal)
+* [codenarc:verify](usage.html#Goals) - analyzes Groovy sources, writes `target/CodeNarc.xml` by default, and
+  optionally fails the build when priority violation limits are exceeded.
+* [codenarc:codenarc](usage.html#Goals) - first executes `codenarc:verify`, then reads the XML report and generates
+  the CodeNarc HTML report.
+* [codenarc:help](usage.html#Goals) - displays goal and parameter help.
 
 ### Usage
 
-Detailed usage instructions can be found on the [usage page](usage.html). Also, make sure to check out the [FAQ](faq.html).
-More complex use cases and sample reports are shown in the *Examples* section. A couple of working [example projects](https://github.com/hazendaz/codenarc-maven-plugin/tree/master/codenarc-maven-plugin/src/test/resources/projects) can also be found in the source code repository.
+Detailed instructions are on the [Usage](usage.html) page. The Examples section covers:
 
-### Examples
+* [Custom Rule Sets](examples/custom_rule_sets.html)
+* [Including/Excluding Files](examples/including_excluding_files.html)
+* [Custom Source Roots](examples/custom_source_roots.html)
+* [Separate Steps for Analysis and Failing the Build](examples/separate_steps_for_analysis_and_failing_the_build.html)
 
-* [Custom Rule Sets](./examples/custom_rule_sets.html)
-* [Including/Excluding Files](./examples/including_excluding_files.html)
-* [Custom Source Roots](./examples/custom_source_roots.html)
-* [Separate Steps for Analysis and Failing the Build](./examples/separate_steps_for_analysis_and_failing_the_build.html)
+See the [historical sample generated report](sample/codenarc.html) or browse the
+[project test fixtures](https://github.com/hazendaz/codenarc-maven-plugin/tree/master/src/test/resources/projects).

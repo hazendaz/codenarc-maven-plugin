@@ -18,10 +18,10 @@
 -->
 <site name="${project.name}" xmlns="http://maven.apache.org/SITE/2.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://maven.apache.org/SITE/2.1.0 https://maven.apache.org/xsd/site-2.1.0.xsd">
-    <bannerLeft href="https://github.com/hazendaz">
+    <bannerLeft href="index.html">
         <image src="/images/hazendaz-banner.jpg" />
     </bannerLeft>
-    <bannerRight href="https://github.com/hazendaz">
+    <bannerRight href="index.html">
         <image src="/images/hazendaz.png" />
     </bannerRight>
     <skin>
@@ -40,7 +40,7 @@
     <body>
         <menu name="Overview">
             <item name="Introduction" href="index.html"/>
-            <item name="Goals" href="plugin-info.html"/>
+            <item name="Goals" href="usage.html#Goals"/>
             <item name="Usage" href="usage.html"/>
             <item name="Sample Generated Report" href="sample/codenarc.html"/>
             <item name="FAQ" href="faq.html"/>
@@ -55,4 +55,4 @@
 
         <menu ref="reports" />
     </body>
-</project>
+</site>

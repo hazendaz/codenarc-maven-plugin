@@ -7,7 +7,6 @@ If you want to include test sources in the analysis, use:
 ```xml
 <build>
     <plugins>
-        ...
         <plugin>
             <groupId>com.github.hazendaz.maven</groupId>
             <artifactId>codenarc-maven-plugin</artifactId>
@@ -52,6 +51,7 @@ To include/exclude specific files, use the `<includes>`/`<excludes>` property wi
     </configuration>
 </plugin>
 ```
-The above configuration will cause files ending with `Included.groovy` (but **not** `NotReallyIncluded.groovy`) to be the only files included in the analysis.
+The above configuration will cause files ending with `Included.groovy` (but **not** `NotReallyIncluded.groovy`) to be the
+only files included in the analysis.
 
 If both `<includes>` and `<excludes>` are present, `<excludes>` takes precedence over `<includes>` for a particular source file.

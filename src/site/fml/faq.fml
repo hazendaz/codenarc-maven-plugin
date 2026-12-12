@@ -22,17 +22,51 @@
             <question>How do I use a different version of CodeNarc?</question>
             <answer>
                 <p>
-                    I will try to do some housekeeping around the plugin from time to time, bumping up the CodeNarc version.
-                    In the meantime, if you desperately need to use a different version of CodeNarc (e.g. an urgent bug fix),
-                    you may try to update the dependency yourself using the <code>&lt;dependencies&gt;</code> section of the
-                    <code>&lt;plugin&gt;</code> configuration.
+                    The plugin release supplies CodeNarc 4.0.0 and Groovy 6.0.1. Java 17 or newer and Maven 3.9.0 or newer
+                    are required. A plugin dependency override is not part of the normal configuration and can alter
+                    compatibility; change only the plugin's dependency when you intentionally maintain a custom build.
                 </p>
             </answer>
         </faq>
         <faq id="codenarc_properties">
             <question>Can I use <code>codenarc.properties</code>?</question>
             <answer>
-                <p>Sure, knock yourself out. Just put them in the resource root directory of your project. </p>
+                <p>
+                    CodeNarc can read <code>codenarc.properties</code>; place it in the project resource root.
+                    This is CodeNarc configuration, not a Maven plugin parameter.
+                </p>
+            </answer>
+        </faq>
+        <faq id="xml_output">
+            <question>Where is the XML report written, and can HTML report generation be disabled?</question>
+            <answer>
+                <p>
+                    The default XML report is <code>${project.build.directory}/CodeNarc.xml</code>, normally
+                    <code>target/CodeNarc.xml</code>. Set <code>&lt;xmlOutputDirectory&gt;</code> to change the directory.
+                    Set <code>&lt;xmlOutput&gt;false&lt;/xmlOutput&gt;</code> to disable new XML generation. HTML is
+                    skipped if no readable XML exists, but an older report may still be read; clean stale output first.
+                </p>
+            </answer>
+        </faq>
+        <faq id="existing_report">
+            <question>How do I reuse an existing XML report?</question>
+            <answer>
+                <p>
+                    Set <code>&lt;ignoreExistingReport&gt;false&lt;/ignoreExistingReport&gt;</code>. The verify goal will
+                    parse an existing report at the configured XML location instead of rerunning analysis. Run
+                    <code>mvn clean</code> when stale XML must not be reused. If no report exists, analysis runs normally.
+                </p>
+            </answer>
+        </faq>
+        <faq id="source_selection">
+            <question>Why are test sources not analyzed?</question>
+            <answer>
+                <p>
+                    Test analysis is opt-in. Set <code>&lt;includeTests&gt;true&lt;/includeTests&gt;</code> or use
+                    <code>-Dcodenarc.includeTests=true</code>. Main sources are included by default. Custom roots can be
+                    configured with <code>&lt;sources&gt;</code> and <code>&lt;testSources&gt;</code> Maven
+                    <code>FileSet</code> entries.
+                </p>
             </answer>
         </faq>
     </part>
