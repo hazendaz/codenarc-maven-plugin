@@ -2,15 +2,17 @@
 
 The typical use of the `codenarc:verify` goal is to perform CodeNarc analysis (producing a CodeNarc XML report) and fail the build if it does not meet the configured quality criteria. All of this happens within a single execution of the goal.
 
-For certain customized build, though, it might make sense to perform the analysis in one build phase, and then act upon the result in another. An example scenario for such a build is when you need to *both* generate the HTML report *and* fail a build with substandard code quality
-(if *codenarc:codenarc* is configured to fail the build under certain conditions - either as a standalone goal or as part of reporting - then a failing build will prevent the HTML report from being generated).
+In a customized build, analysis and enforcement can run in separate phases. A reporting goal invokes `verify` before
+rendering HTML, so an enforced threshold failure can prevent report generation. Plan the report and enforcement
+executions accordingly.
 
 Use `<ignoreExistingReport>` to control report reuse. It defaults to `true`, so normal executions rerun CodeNarc instead
-of parsing existing XML. Setting it to `false` makes an execution parse `${xmlOutputDirectory}/CodeNarc.xml` if that
-file exists. If the file does not exist or cannot be read, behavior differs: a missing file causes analysis to run
-normally, while an existing unreadable or malformed report is reported as an execution error.
+of parsing existing XML. Setting it to `false` makes an execution parse `CodeNarc.xml` in the configured
+`xmlOutputDirectory` if the file exists. A missing file causes analysis to run normally; an existing unreadable or
+malformed report is reported as an execution error.
 
-For example, to perform CodeNarc analysis during the `process-resources` phase but not fail the build just yet, you can use the following configuration:
+For example, to perform analysis during `process-resources` without enforcing thresholds yet, use the following
+configuration. It relies on the default disabled thresholds; do not set enforcing thresholds in plugin-wide configuration.
 
 ```xml
 <build>

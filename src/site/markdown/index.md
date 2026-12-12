@@ -4,8 +4,7 @@ The CodeNarc Maven Plugin runs [CodeNarc](https://codenarc.github.io/CodeNarc/) 
 It can write a CodeNarc XML report, enforce priority-based violation thresholds, and generate an HTML report for Maven
 Site. The plugin supplies CodeNarc 4.0.0 and Groovy 6.0.1.
 
-Java 17 or newer and Maven 3.9.0 or newer are required. See [Usage](usage.html) for installation and configuration.
-The [FAQ](faq.html) covers common version and configuration questions.
+Java 17 or newer and Maven 3.9.0 or newer are required.
 
 ### Goals overview
 
@@ -19,7 +18,8 @@ The plugin provides these goals:
 
 ### Usage
 
-Detailed instructions are on the [Usage](usage.html) page. The Examples section covers:
+See [Usage](usage.html) for installation and configuration and the [FAQ](faq.html) for common questions.
+The Examples section covers:
 
 * [Custom Rule Sets](examples/custom_rule_sets.html)
 * [Including/Excluding Files](examples/including_excluding_files.html)

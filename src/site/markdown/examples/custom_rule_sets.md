@@ -5,8 +5,7 @@ By default, the plugin uses CodeNarc's
 [Exceptions](https://codenarc.github.io/CodeNarc/codenarc-rules-exceptions.html), and
 [Imports](https://codenarc.github.io/CodeNarc/codenarc-rules-imports.html) rule sets.
 
-Use `<defaultRuleSets>` to replace the defaults. Use `<additionalRuleSets>` to append custom ruleset files. The XML
-element names are significant: the collection parameter is `defaultRuleSets`, not `defaultRulesets`.
+Use `<defaultRuleSets>` to replace the defaults and `<additionalRuleSets>` to append custom ruleset files.
 
 ```xml
 <plugin>
@@ -33,7 +32,6 @@ element names are significant: the collection parameter is `defaultRuleSets`, no
 </plugin>
 ```
 This configuration replaces the three default rulesets with Formatting, Comments, and Groovyism, then appends
-`config/custom-rules.xml`. Configuring `defaultRuleSets` replaces, rather than extends, the built-in defaults.
-`additionalRuleSets` entries must be ruleset files and resolve to paths or files visible to the Maven build.
+`config/custom-rules.xml`. Entries in `additionalRuleSets` must be files visible to the Maven build.
 
 A detailed reference of the standard CodeNarc rule sets you can use can be found on the [CodeNarc website](https://codenarc.github.io/CodeNarc/codenarc-rule-index.html). It also shows [how to create a rule set](https://codenarc.github.io/CodeNarc/codenarc-creating-ruleset.html).

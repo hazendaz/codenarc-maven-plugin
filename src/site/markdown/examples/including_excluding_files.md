@@ -51,7 +51,6 @@ To include/exclude specific files, use the `<includes>`/`<excludes>` property wi
     </configuration>
 </plugin>
 ```
-The above configuration will cause files ending with `Included.groovy` (but **not** `NotReallyIncluded.groovy`) to be the
-only files included in the analysis.
-
-If both `<includes>` and `<excludes>` are present, `<excludes>` takes precedence over `<includes>` for a particular source file.
+For the default source roots, this selects files ending with `Included.groovy`, except those ending with
+`NotReallyIncluded.groovy`: excludes take precedence. With custom roots, global patterns are combined with
+[file-set patterns](custom_source_roots.html).

@@ -23,8 +23,8 @@
             <answer>
                 <p>
                     The plugin release supplies CodeNarc 4.0.0 and Groovy 6.0.1. Java 17 or newer and Maven 3.9.0 or newer
-                    are required. A plugin dependency override is not part of the normal configuration and can alter
-                    compatibility; change only the plugin's dependency when you intentionally maintain a custom build.
+                    are required. Maven allows plugin dependencies to be overridden, but independently changing
+                    CodeNarc or Groovy can introduce compatibility problems. Verify any custom combination.
                 </p>
             </answer>
         </faq>
@@ -32,8 +32,9 @@
             <question>Can I use <code>codenarc.properties</code>?</question>
             <answer>
                 <p>
-                    CodeNarc can read <code>codenarc.properties</code>; place it in the project resource root.
-                    This is CodeNarc configuration, not a Maven plugin parameter.
+                    CodeNarc looks for <code>codenarc.properties</code> on its classpath. This is CodeNarc
+                    configuration, not a Maven plugin parameter; project resources are not necessarily on the
+                    plugin's classpath.
                 </p>
             </answer>
         </faq>

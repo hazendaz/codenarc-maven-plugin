@@ -44,7 +44,7 @@ Global `<includes>` and `<excludes>` patterns are appended to every configured s
 ```xml
 <configuration>
     <excludes>
-        <exclude>**/*.gr</exclude>
+        <exclude>**/generated/**</exclude>
     </excludes>
     <sources>
         <fileSet>
@@ -62,12 +62,12 @@ The excludes can instead be declared in the `FileSet` itself when the pattern ap
         <fileSet>
             <directory>src/main/additional</directory>
             <excludes>
-                <exclude>**/*.gr</exclude>
+                <exclude>**/generated/**</exclude>
             </excludes>
         </fileSet>
     </sources>
 </configuration>
 ```
-Both approaches remove `.gr` files from the named root. If a global `<includes>` or `<excludes>` pattern and a
-`FileSet` pattern are both present, the plugin combines both lists and removes duplicates. The default global include
-pattern `**/*.groovy` remains active unless overridden: a narrower `FileSet` include alone will not restrict it.
+Both approaches exclude matching `generated` directories from the named root. The plugin combines global and
+`FileSet` patterns. The default global include `**/*.groovy` remains active unless overridden, so a narrower
+`FileSet` include alone will not restrict it.
