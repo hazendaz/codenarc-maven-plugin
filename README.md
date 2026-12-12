@@ -5,6 +5,8 @@
 [![Maven Central](https://img.shields.io/maven-central/v/com.github.hazendaz.maven/codenarc-maven-plugin.svg)](https://central.sonatype.com/artifact/com.github.hazendaz.maven/codenarc-maven-plugin)
 [![Apache 2](https://img.shields.io/badge/license-Apache%202-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
+![hazendaz](src/site/resources/images/hazendaz-banner.jpg)
+
 The CodeNarc Maven Plugin runs [CodeNarc](https://codenarc.github.io/CodeNarc/), a static analysis tool for Groovy, against the Groovy sources in a Maven project. Use it to generate an XML analysis report, optionally fail a build when violation counts exceed configured limits, and render an HTML report for Maven Site.
 
 ## Requirements and versions
