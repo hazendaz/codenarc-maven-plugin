@@ -92,7 +92,7 @@
         <mockito.version>5.25.0</mockito.version>
 
         <!-- Coverage -->
-        <jacoco.minimum.coverage>0.69</jacoco.minimum.coverage>
+        <jacoco.minimum.coverage>0.84</jacoco.minimum.coverage>
 
         <!-- Surefire Setup -->
         <skip.surefire>false</skip.surefire>
