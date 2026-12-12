@@ -33,6 +33,7 @@
     <packaging>pom</packaging>
 
     <properties>
+        <changes.skip>true</changes.skip>
         <dependency-check.skip>true</dependency-check.skip>
     </properties>
 
