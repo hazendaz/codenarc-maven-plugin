@@ -345,6 +345,14 @@
     "optional" : false,
     "integrity" : "sha512:Rc2k8gn/EfHB9YZH/grAjOn+ZjQHXnBYDa3LWU5GTiCm34VZTfPa9YosXoeWtRTyrmVdtLKTLGJuSHG3gnhWNg=="
   }, {
+    "groupId" : "org.apache.maven.executor",
+    "artifactId" : "maven-executor",
+    "version" : "1.0.0",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:ZDnPEOaEhmVot7L/D6B9bsyL2P52N338WmbywPBVOiR7ClMTageOylKrAO10uRdjQwmm9zLTCLm9eY4axjT7FA=="
+  }, {
     "groupId" : "org.apache.maven.plugin-tools",
     "artifactId" : "maven-plugin-annotations",
     "version" : "3.16.0",
@@ -440,14 +448,6 @@
     "type" : "jar",
     "optional" : false,
     "integrity" : "sha512:eqpu55V9QVrMvMXRt68u7ERRdPwC998gN43dRcDCEaolX5WfYDj9MpyL2ebxsUtJtM/r6hW//qy82uAL7cMiYg=="
-  }, {
-    "groupId" : "org.apache.maven.shared",
-    "artifactId" : "maven-verifier",
-    "version" : "2.0.0",
-    "scope" : "test",
-    "type" : "jar",
-    "optional" : false,
-    "integrity" : "sha512:iaKf/NLk9UHu0y6aIe3JsR1qkfLziRxor3EAJlBPVcE9AfNiZA+gn/yH10sNHaiCOQjo8FBpu9eZPeAgw5xf4A=="
   }, {
     "groupId" : "org.apache.maven",
     "artifactId" : "maven-archiver",

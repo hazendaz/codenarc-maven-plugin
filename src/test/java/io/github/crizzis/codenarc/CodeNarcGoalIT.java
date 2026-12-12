@@ -16,6 +16,7 @@
 package io.github.crizzis.codenarc;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasXPath;
 import static org.hamcrest.Matchers.not;
@@ -27,13 +28,16 @@ import io.github.crizzis.codenarc.util.ProjectRoot;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
-import org.apache.maven.shared.verifier.Verifier;
+import org.apache.maven.executor.ExecutorHelper;
+import org.apache.maven.executor.ExecutorRequest;
+import org.apache.maven.executor.ExecutorResult;
 import org.hamcrest.Matcher;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.util.DefaultLocale;
@@ -66,8 +70,6 @@ public class CodeNarcGoalIT {
     /**
      * Codenarc minimal config should succeed.
      *
-     * @param verifier
-     *            the verifier
      * @param projectRoot
      *            the project root
      *
@@ -75,14 +77,13 @@ public class CodeNarcGoalIT {
      *             the exception
      */
     @MavenProjectTest("/projects/codenarc-minimal-config")
-    void codenarcMinimalConfig_shouldSucceed(Verifier verifier, @ProjectRoot File projectRoot) throws Exception {
+    void codenarcMinimalConfig_shouldSucceed(@ProjectRoot File projectRoot) throws Exception {
         // when
-        verifier.executeGoal("site");
+        executeMaven(projectRoot, "site");
 
         // then
-        verifier.verifyErrorFreeLog();
-        verifier.verifyFilePresent("target/CodeNarc.xml");
-        verifier.verifyFilePresent("target/site/codenarc.html");
+        verifyFilePresent(projectRoot, "target/CodeNarc.xml");
+        verifyFilePresent(projectRoot, "target/site/codenarc.html");
         Document codenarcHtml = parseXml(projectRoot, "target/site/codenarc.html");
         assertThat(codenarcHtml, hasSection(1, "CodeNarc Report"));
         assertThat(codenarcHtml, hasSection(2, "Summary"));
@@ -99,8 +100,6 @@ public class CodeNarcGoalIT {
     /**
      * Codenarc custom config should succeed.
      *
-     * @param verifier
-     *            the verifier
      * @param projectRoot
      *            the project root
      *
@@ -108,14 +107,13 @@ public class CodeNarcGoalIT {
      *             the exception
      */
     @MavenProjectTest("/projects/codenarc-custom-config")
-    void codenarcCustomConfig_shouldSucceed(Verifier verifier, @ProjectRoot File projectRoot) throws Exception {
+    void codenarcCustomConfig_shouldSucceed(@ProjectRoot File projectRoot) throws Exception {
         // when
-        verifier.executeGoal("codenarc:codenarc");
+        executeMaven(projectRoot, "codenarc:codenarc");
 
         // then
-        verifier.verifyErrorFreeLog();
-        verifier.verifyFilePresent("target/reports/CodeNarc.xml");
-        verifier.verifyFilePresent("target/reports/codenarc.html");
+        verifyFilePresent(projectRoot, "target/reports/CodeNarc.xml");
+        verifyFilePresent(projectRoot, "target/reports/codenarc.html");
         Document codenarcHtml = parseXml(projectRoot, "target/reports/codenarc.html");
         assertThat(codenarcHtml, hasSourceDirectory("src/main/additional"));
         assertThat(codenarcHtml, hasFileViolation("com/example/TestClassIncluded.groovy", "ClassEndsWithBlankLine"));
@@ -124,6 +122,43 @@ public class CodeNarcGoalIT {
         assertThat(codenarcHtml,
                 not(hasFileViolation("com/example/nestedpackage/TestClassWithSomeMoreViolationsExcluded.groovy",
                         "DeadCode")));
+    }
+
+    /**
+     * Execute Maven.
+     *
+     * @param projectRoot
+     *            the project root
+     * @param goals
+     *            the Maven goals
+     *
+     * @throws Exception
+     *             the exception
+     */
+    private void executeMaven(File projectRoot, String... goals) throws Exception {
+        try (ExecutorHelper executor = ExecutorHelper
+                .forMavenInstallation(ExecutorRequest.discoverInstallationDirectory(), ExecutorHelper.Mode.FORKED)) {
+            ExecutorRequest request = ExecutorRequest.mavenBuilder().cwd(projectRoot.toPath()).arguments(goals)
+                    .grabOutputAsString(true).build();
+
+            ExecutorResult result = executor.execute(request);
+            String output = result.stdOutString().orElse("") + result.stdErrString().orElse("");
+
+            assertThat("Maven execution failed:\n" + output, result.success(), equalTo(true));
+            assertThat("Maven reported errors:\n" + output, output, not(containsString("[ERROR]")));
+        }
+    }
+
+    /**
+     * Verify file present.
+     *
+     * @param projectRoot
+     *            the project root
+     * @param path
+     *            the relative file path
+     */
+    private void verifyFilePresent(File projectRoot, String path) {
+        assertThat(Files.isRegularFile(projectRoot.toPath().resolve(path)), equalTo(true));
     }
 
     /**
@@ -185,4 +220,5 @@ public class CodeNarcGoalIT {
     private Document parseXml(File parent, String path) throws SAXException, IOException {
         return xmlBuilder.parse((parent == null ? Path.of("") : parent.toPath()).resolve(path).toFile());
     }
+
 }

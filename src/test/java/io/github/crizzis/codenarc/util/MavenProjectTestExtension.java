@@ -1,3 +1,4 @@
+
 /*
  *    Copyright 2020-2026 the original author or authors.
  *
@@ -17,6 +18,8 @@ package io.github.crizzis.codenarc.util;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,11 +27,13 @@ import java.nio.file.Path;
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
-import org.apache.maven.shared.verifier.VerificationException;
-import org.apache.maven.shared.verifier.Verifier;
-import org.apache.maven.shared.verifier.util.ResourceExtractor;
 import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
-import org.junit.jupiter.api.extension.*;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
+import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.ParameterContext;
+import org.junit.jupiter.api.extension.ParameterResolutionException;
+import org.junit.jupiter.api.extension.ParameterResolver;
 
 /**
  * The Class MavenProjectTestExtension.
@@ -36,50 +41,97 @@ import org.junit.jupiter.api.extension.*;
 public class MavenProjectTestExtension
         implements BeforeTestExecutionCallback, AfterTestExecutionCallback, ParameterResolver {
 
-    /** The verifier. */
-    private static final String VERIFIER = "verifier";
     /** The project root. */
     private static final String PROJECT_ROOT = "projectRoot";
+
+    /** The temporary root. */
+    private static final String TEMP_ROOT = "tempRoot";
+
     /** The model. */
     public static final String MODEL = "model";
 
     @Override
     public void afterTestExecution(ExtensionContext context) throws Exception {
         ExtensionContext.Store methodScopedStore = getMethodScopedStore(context);
-        Verifier verifier = (Verifier) methodScopedStore.remove(VERIFIER);
-        removeGeneratedArtifact((Model) methodScopedStore.remove(MODEL), verifier);
-        File projectRoot = (File) methodScopedStore.remove(PROJECT_ROOT);
-        FileUtils.forceDelete((projectRoot == null ? Path.of("") : projectRoot.toPath()).resolve("target").toFile());
-        verifier.resetStreams();
+        File tempRoot = methodScopedStore.remove(TEMP_ROOT, File.class);
+        methodScopedStore.remove(PROJECT_ROOT);
+        methodScopedStore.remove(MODEL);
+
+        if (tempRoot != null) {
+            FileUtils.deleteDirectory(tempRoot);
+        }
     }
 
     @Override
     public void beforeTestExecution(ExtensionContext context) throws Exception {
         ExtensionContext.Store methodScopedStore = getMethodScopedStore(context);
-        File projectRoot = ResourceExtractor.simpleExtractResources(context.getRequiredTestClass(),
-                getTestResourceProjectRoot(context));
+        File tempRoot = extractProjects(context);
+        File projectRoot = tempRoot.toPath().resolve(getProjectRelativePath(context)).toFile();
+
+        if (!projectRoot.isDirectory()) {
+            FileUtils.deleteDirectory(tempRoot);
+            throw new IOException("Project directory not found: " + projectRoot);
+        }
+
+        methodScopedStore.put(TEMP_ROOT, tempRoot);
         methodScopedStore.put(PROJECT_ROOT, projectRoot);
-        methodScopedStore.put(VERIFIER, prepareVerifier(projectRoot, context));
         methodScopedStore.put(MODEL, parsePomXml(projectRoot));
     }
 
     /**
-     * Prepare verifier.
+     * Extract the common projects resource directory.
      *
-     * @param projectRoot
-     *            the project root
      * @param context
      *            the context
      *
-     * @return the verifier
+     * @return the temporary root
      *
-     * @throws VerificationException
-     *             the verification exception
+     * @throws IOException
+     *             the io exception
+     * @throws URISyntaxException
+     *             the uri syntax exception
      */
-    private Verifier prepareVerifier(File projectRoot, ExtensionContext context) throws VerificationException {
-        Verifier verifier = new Verifier(projectRoot.getAbsolutePath());
-        verifier.setAutoclean(context.getRequiredTestMethod().getAnnotation(MavenProjectTest.class).autoClean());
-        return verifier;
+    private File extractProjects(ExtensionContext context) throws IOException, URISyntaxException {
+        String resourcePath = getTestResourceProjectRoot(context);
+        String normalizedPath = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;
+
+        int separator = normalizedPath.indexOf('/');
+        if (separator < 0) {
+            throw new IOException("Expected a project resource below a common directory: " + resourcePath);
+        }
+
+        String resourceRoot = "/" + normalizedPath.substring(0, separator);
+        URL resource = context.getRequiredTestClass().getResource(resourceRoot);
+        if (resource == null) {
+            throw new IOException("Project resource directory not found: " + resourceRoot);
+        }
+
+        Path sourceRoot = Path.of(resource.toURI());
+        File tempRoot = Files.createTempDirectory("codenarc-maven-projects-").toFile();
+
+        try {
+            FileUtils.copyDirectory(sourceRoot.toFile(), tempRoot);
+            return tempRoot;
+        } catch (IOException | RuntimeException e) {
+            FileUtils.deleteDirectory(tempRoot);
+            throw e;
+        }
+    }
+
+    /**
+     * Get the project path relative to the common projects resource directory.
+     *
+     * @param context
+     *            the context
+     *
+     * @return the relative project path
+     */
+    private Path getProjectRelativePath(ExtensionContext context) {
+        String resourcePath = getTestResourceProjectRoot(context);
+        String normalizedPath = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;
+
+        int separator = normalizedPath.indexOf('/');
+        return Path.of(normalizedPath.substring(separator + 1));
     }
 
     /**
@@ -96,9 +148,11 @@ public class MavenProjectTestExtension
      *             the xml pull parser exception
      */
     private Model parsePomXml(File projectRoot) throws IOException, XmlPullParserException {
-        Path projectPath = projectRoot == null ? Path.of("") : projectRoot.toPath();
-        return new MavenXpp3Reader()
-                .read(Files.newBufferedReader(projectPath.resolve("pom.xml"), StandardCharsets.UTF_8));
+        Path pom = projectRoot.toPath().resolve("pom.xml");
+
+        try (var reader = Files.newBufferedReader(pom, StandardCharsets.UTF_8)) {
+            return new MavenXpp3Reader().read(reader);
+        }
     }
 
     /**
@@ -116,7 +170,7 @@ public class MavenProjectTestExtension
     @Override
     public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext)
             throws ParameterResolutionException {
-        return isVerifier(parameterContext) || isProjectRoot(parameterContext) || isModel(parameterContext);
+        return isProjectRoot(parameterContext) || isModel(parameterContext);
     }
 
     /**
@@ -134,13 +188,12 @@ public class MavenProjectTestExtension
     @Override
     public Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext)
             throws ParameterResolutionException {
-        if (isVerifier(parameterContext)) {
-            return getMethodScopedStore(extensionContext).get(VERIFIER);
-        } else if (isProjectRoot(parameterContext)) {
+        if (isProjectRoot(parameterContext)) {
             return getMethodScopedStore(extensionContext).get(PROJECT_ROOT);
         } else if (isModel(parameterContext)) {
             return getMethodScopedStore(extensionContext).get(MODEL);
         }
+
         return null;
     }
 
@@ -154,18 +207,6 @@ public class MavenProjectTestExtension
      */
     private boolean isProjectRoot(ParameterContext parameterContext) {
         return isParameterType(parameterContext, File.class) && parameterContext.isAnnotated(ProjectRoot.class);
-    }
-
-    /**
-     * Is verifier.
-     *
-     * @param parameterContext
-     *            the parameter context
-     *
-     * @return true, if successful
-     */
-    private boolean isVerifier(ParameterContext parameterContext) {
-        return isParameterType(parameterContext, Verifier.class);
     }
 
     /**
@@ -188,7 +229,7 @@ public class MavenProjectTestExtension
      * @param context
      *            the context
      *
-     * @return the extension context. store
+     * @return the extension context store
      */
     private ExtensionContext.Store getMethodScopedStore(ExtensionContext context) {
         return context.getStore(methodScopedNamespace(context));
@@ -200,24 +241,9 @@ public class MavenProjectTestExtension
      * @param extensionContext
      *            the extension context
      *
-     * @return the extension context. namespace
+     * @return the extension context namespace
      */
     private ExtensionContext.Namespace methodScopedNamespace(ExtensionContext extensionContext) {
         return ExtensionContext.Namespace.create(extensionContext.getRequiredTestMethod());
-    }
-
-    /**
-     * Remove generated artifact.
-     *
-     * @param model
-     *            the model
-     * @param verifier
-     *            the verifier
-     *
-     * @throws IOException
-     *             the io exception
-     */
-    private void removeGeneratedArtifact(Model model, Verifier verifier) throws IOException {
-        verifier.deleteArtifact(model.getGroupId(), model.getArtifactId(), model.getVersion(), model.getPackaging());
     }
 }
