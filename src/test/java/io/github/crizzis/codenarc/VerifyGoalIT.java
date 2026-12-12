@@ -83,8 +83,8 @@ class VerifyGoalIT {
 
         // then
         assertTrue(result.success(), getOutput(result));
-        assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/CodeNarc.xml")));
-        Document codeNarcReport = parseXml(projectRoot, "target/CodeNarc.xml");
+        assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/codenarc.xml")));
+        Document codeNarcReport = parseXml(projectRoot, "target/codenarc.xml");
         assertThat(codeNarcReport, hasProjectName("verify-minimal-config-no-violations"));
         assertOutputContains(result, "CodeNarc completed: (p1=0; p2=0; p3=0)");
         assertNoErrors(result);
@@ -109,8 +109,8 @@ class VerifyGoalIT {
         assertThat(getOutput(result), containsString("totalPriority2Violations exceeded threshold of 3 errors with 5"));
         assertOutputContains(result, "CodeNarc completed: (p1=0; p2=5; p3=0)");
 
-        assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/CodeNarc.xml")));
-        Document codeNarcReport = parseXml(projectRoot, "target/CodeNarc.xml");
+        assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/codenarc.xml")));
+        Document codeNarcReport = parseXml(projectRoot, "target/codenarc.xml");
         assertThat(codeNarcReport, includesSourceDirectory(1, "src/main/groovy"));
     }
 
@@ -134,8 +134,8 @@ class VerifyGoalIT {
         assertOutputContains(result, "custom.xml");
         assertOutputContains(result, "CodeNarc completed: (p1=0; p2=6; p3=10)");
 
-        assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/reports/CodeNarc.xml")));
-        Document codeNarcReport = parseXml(projectRoot, "target/reports/CodeNarc.xml");
+        assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/reports/codenarc.xml")));
+        Document codeNarcReport = parseXml(projectRoot, "target/reports/codenarc.xml");
         assertThat(codeNarcReport, includesSourceDirectory(1, "src/main/groovy"));
         assertThat(codeNarcReport, includesSourceDirectory(2, "src/main/additional"));
         assertThat(codeNarcReport, includesSourceDirectory(3, "src/test/groovy"));
@@ -161,7 +161,7 @@ class VerifyGoalIT {
         assertTrue(result.success(), getOutput(result));
         assertNoErrors(result);
         assertOutputContains(result, "Plugin execution skipped");
-        assertFalse(Files.exists(projectRoot.toPath().resolve("target/reports/CodeNarc.xml")));
+        assertFalse(Files.exists(projectRoot.toPath().resolve("target/reports/codenarc.xml")));
     }
 
     /**
@@ -182,7 +182,7 @@ class VerifyGoalIT {
         // then
         assertTrue(generateResult.success(), getOutput(generateResult));
         assertOutputContains(generateResult, "CodeNarc completed: (p1=0; p2=5; p3=0)");
-        assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/CodeNarc.xml")));
+        assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/codenarc.xml")));
 
         // when
         ExecutorResult consumeResult = executeMaven(projectRoot, "codenarc:verify@consume-report");

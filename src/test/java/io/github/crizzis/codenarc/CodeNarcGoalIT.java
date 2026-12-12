@@ -82,7 +82,7 @@ public class CodeNarcGoalIT {
         executeMaven(projectRoot, "site");
 
         // then
-        verifyFilePresent(projectRoot, "target/CodeNarc.xml");
+        verifyFilePresent(projectRoot, "target/codenarc.xml");
         verifyFilePresent(projectRoot, "target/site/codenarc.html");
         Document codenarcHtml = parseXml(projectRoot, "target/site/codenarc.html");
         assertThat(codenarcHtml, hasSection(1, "CodeNarc Report"));
@@ -112,7 +112,7 @@ public class CodeNarcGoalIT {
         executeMaven(projectRoot, "codenarc:codenarc");
 
         // then
-        verifyFilePresent(projectRoot, "target/reports/CodeNarc.xml");
+        verifyFilePresent(projectRoot, "target/reports/codenarc.xml");
         verifyFilePresent(projectRoot, "target/reports/codenarc.html");
         Document codenarcHtml = parseXml(projectRoot, "target/reports/codenarc.html");
         assertThat(codenarcHtml, hasSourceDirectory("src/main/additional"));
