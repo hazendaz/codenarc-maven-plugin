@@ -475,6 +475,8 @@ class CodeNarcXmlEventConsumer {
     /**
      * Pop as.
      *
+     * @param <T>
+     *            the t
      * @param expectedClass
      *            the expected class
      *
@@ -487,6 +489,8 @@ class CodeNarcXmlEventConsumer {
     /**
      * Peek as.
      *
+     * @param <T>
+     *            the t
      * @param expectedClass
      *            the expected class
      *

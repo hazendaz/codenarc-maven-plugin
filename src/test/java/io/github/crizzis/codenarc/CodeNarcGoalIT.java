@@ -301,10 +301,10 @@ public class CodeNarcGoalIT {
      * @param goals
      *            the Maven goals
      *
+     * @return the executor result
+     *
      * @throws Exception
      *             the exception
-     *
-     * @return the executor result
      */
     private ExecutorResult executeMaven(File projectRoot, String... goals) throws Exception {
         try (ExecutorHelper executor = ExecutorHelper

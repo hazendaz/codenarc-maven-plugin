@@ -135,6 +135,8 @@ public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
     /**
      * Are lists equal.
      *
+     * @param <T>
+     *            the t
      * @param actual
      *            the actual
      * @param expected
@@ -152,6 +154,8 @@ public class CodeNarcResultsMatcher extends BaseMatcher<Results> {
     /**
      * Are lists equal.
      *
+     * @param <T>
+     *            the t
      * @param actual
      *            the actual
      * @param expected

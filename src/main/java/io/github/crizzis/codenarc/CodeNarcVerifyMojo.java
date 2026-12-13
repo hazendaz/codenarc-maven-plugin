@@ -312,6 +312,8 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
     /**
      * Safe to stream.
      *
+     * @param <T>
+     *            the t
      * @param collection
      *            the collection
      *
