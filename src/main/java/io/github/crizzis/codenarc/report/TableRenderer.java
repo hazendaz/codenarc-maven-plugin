@@ -22,6 +22,9 @@ import org.apache.maven.doxia.sink.Sink;
 
 /**
  * The Interface TableRenderer.
+ *
+ * @param <T>
+ *            the t
  */
 public interface TableRenderer<T> {
 

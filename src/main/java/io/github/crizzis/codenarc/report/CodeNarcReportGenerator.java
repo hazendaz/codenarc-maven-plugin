@@ -290,6 +290,8 @@ public class CodeNarcReportGenerator implements Localizable {
      *            the renderer
      * @param elements
      *            the elements
+     * @param <T>
+     *            the t
      */
     private <T> void printTable(Sink sink, TableRenderer<T> renderer, List<T> elements) {
         renderer.renderTable(sink, elements);

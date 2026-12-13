@@ -33,7 +33,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @Retention(RUNTIME)
 public @interface MavenProjectTest {
 
+    /**
+     * Value.
+     *
+     * @return the string
+     */
     String value();
 
+    /**
+     * Auto clean.
+     *
+     * @return true, if successful
+     */
     boolean autoClean() default true;
 }
