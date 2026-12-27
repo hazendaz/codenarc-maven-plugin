@@ -15,7 +15,9 @@
  */
 package io.github.crizzis.codenarc.report;
 
-import static io.github.crizzis.codenarc.report.ResultWalker.*;
+import static io.github.crizzis.codenarc.report.ResultWalker.DIRECTORIES_WITH_FILES;
+import static io.github.crizzis.codenarc.report.ResultWalker.FILES;
+import static io.github.crizzis.codenarc.report.ResultWalker.SOURCE_ROOTS;
 
 import io.github.crizzis.codenarc.parser.CodeNarcAnalysis;
 

@@ -15,7 +15,12 @@
  */
 package io.github.crizzis.codenarc.parser;
 
-import static io.github.crizzis.codenarc.ResultsSamples.*;
+import static io.github.crizzis.codenarc.ResultsSamples.defaultPackageMultipleFilesResults;
+import static io.github.crizzis.codenarc.ResultsSamples.defaultPackageSingleFileResults;
+import static io.github.crizzis.codenarc.ResultsSamples.emptyResults;
+import static io.github.crizzis.codenarc.ResultsSamples.multiplePackagesResults;
+import static io.github.crizzis.codenarc.ResultsSamples.multipleSourcesResults;
+import static io.github.crizzis.codenarc.ResultsSamples.regularPackageMultipleFilesResults;
 import static io.github.crizzis.codenarc.util.CodeNarcResultsMatcher.equalToResults;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;

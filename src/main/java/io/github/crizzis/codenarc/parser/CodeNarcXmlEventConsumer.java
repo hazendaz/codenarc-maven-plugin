@@ -17,7 +17,12 @@ package io.github.crizzis.codenarc.parser;
 
 import com.google.common.collect.MoreCollectors;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.Set;
 
 import javax.xml.namespace.QName;
 import javax.xml.stream.events.Characters;
