@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CodeNarcReportGenerator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CodeNarc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">io.github.crizzis.codenarc.report</a> &gt; <span class="el_source">CodeNarcReportGenerator.java</span></div><h1>CodeNarcReportGenerator.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package io.github.crizzis.codenarc.report;
+
+import static io.github.crizzis.codenarc.report.ResultWalker.DIRECTORIES_WITH_FILES;
+import static io.github.crizzis.codenarc.report.ResultWalker.FILES;
+import static io.github.crizzis.codenarc.report.ResultWalker.SOURCE_ROOTS;
+
+import io.github.crizzis.codenarc.parser.CodeNarcAnalysis;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Predicate;
+
+import javax.inject.Named;
+import javax.inject.Singleton;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.maven.doxia.sink.Sink;
+import org.codenarc.results.DirectoryResults;
+import org.codenarc.results.Results;
+
+/**
+ * CodeNarc report generator. Takes an instance of {@link CodeNarcAnalysis} as input
+ */
+@Named
+@Singleton
+public class CodeNarcReportGenerator implements Localizable {
+
+    /** The max priority. */
+    private static final int MAX_PRIORITY = 3;
+    /** The key value separator. */
+    private static final String KEY_VALUE_SEPARATOR = &quot;: &quot;;
+
+    /** The result walker. */
+<span class="fc" id="L53">    private final ResultWalker resultWalker = new ResultWalker();</span>
+
+    /**
+     * Instantiates a new code narc report generator.
+     */
+<span class="fc" id="L58">    public CodeNarcReportGenerator() {</span>
+<span class="fc" id="L59">    }</span>
+
+    /**
+     * Generate.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
+    public void generate(CodeNarcAnalysis input, Sink sink, Locale locale) {
+<span class="fc" id="L72">        sink.head();</span>
+<span class="fc" id="L73">        generateHead(sink, locale);</span>
+<span class="fc" id="L74">        sink.head_();</span>
+<span class="fc" id="L75">        sink.body();</span>
+<span class="fc" id="L76">        generateBody(input, sink, locale);</span>
+<span class="fc" id="L77">        sink.body_();</span>
+<span class="fc" id="L78">    }</span>
+
+    /**
+     * Generate head.
+     *
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
+    private void generateHead(Sink sink, Locale locale) {
+<span class="fc" id="L89">        sink.title();</span>
+<span class="fc" id="L90">        sink.text(getCodeNarcMessages(locale).getString(&quot;report.codenarc.name&quot;));</span>
+<span class="fc" id="L91">        sink.title_();</span>
+<span class="fc" id="L92">    }</span>
+
+    /**
+     * Generate body.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
+    private void generateBody(CodeNarcAnalysis input, Sink sink, Locale locale) {
+<span class="fc" id="L105">        generateHeading(input, sink, locale);</span>
+<span class="fc" id="L106">        generateSummary(input, sink, locale);</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (hasViolations(input)) {</span>
+<span class="fc" id="L108">            generatePackageSummary(input, sink, locale);</span>
+<span class="fc" id="L109">            generateFileViolations(input, sink, locale);</span>
+        }
+<span class="fc" id="L111">    }</span>
+
+    /**
+     * Generate heading.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
+    private void generateHeading(CodeNarcAnalysis input, Sink sink, Locale locale) {
+<span class="fc" id="L124">        sink.section1();</span>
+<span class="fc" id="L125">        printSectionTitle(sink, getCodeNarcMessages(locale).getString(&quot;report.codenarc.name&quot;));</span>
+<span class="fc" id="L126">        printParagraph(sink, getCodeNarcMessages(locale).getString(&quot;report.codenarc.content_description&quot;));</span>
+<span class="fc" id="L127">        printKeyValue(sink, getCodeNarcMessages(locale).getString(&quot;report.codenarc.version_caption&quot;),</span>
+<span class="fc" id="L128">                input.getCodeNarcVersion());</span>
+<span class="fc" id="L129">        printKeyValue(sink, getCodeNarcMessages(locale).getString(&quot;report.codenarc.generation_time_caption&quot;),</span>
+<span class="fc" id="L130">                input.getReportTimestamp());</span>
+<span class="fc" id="L131">        sink.section1_();</span>
+<span class="fc" id="L132">    }</span>
+
+    /**
+     * Generate summary.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
+    private void generateSummary(CodeNarcAnalysis input, Sink sink, Locale locale) {
+<span class="fc" id="L145">        sink.section1();</span>
+<span class="fc" id="L146">        printSectionTitle(sink, getCodeNarcMessages(locale).getString(&quot;report.codenarc.summary&quot;));</span>
+<span class="fc" id="L147">        printTable(sink, new SummaryTableRenderer(locale), List.of((DirectoryResults) input.getResults()));</span>
+<span class="fc" id="L148">        sink.section1_();</span>
+<span class="fc" id="L149">    }</span>
+
+    /**
+     * Generate package summary.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
+    private void generatePackageSummary(CodeNarcAnalysis input, Sink sink, Locale locale) {
+<span class="fc" id="L162">        sink.section1();</span>
+<span class="fc" id="L163">        printSectionTitle(sink, getCodeNarcMessages(locale).getString(&quot;report.codenarc.package_summary&quot;));</span>
+<span class="fc" id="L164">        Iterator&lt;String&gt; sourceRootDirectories = input.getSourceDirectories().iterator();</span>
+<span class="fc" id="L165">        input.getResults().getChildren().forEach(sourceRoot -&gt; {</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            if (sourceRootDirectories.hasNext()) {</span>
+<span class="fc" id="L167">                printSourceDirectoryTitle(sink, sourceRootDirectories.next(), locale);</span>
+            }
+<span class="fc" id="L169">            printResultTable(sink, new PackageSummaryTableRenderer(locale), (Results) sourceRoot,</span>
+                    DIRECTORIES_WITH_FILES);
+<span class="fc" id="L171">        });</span>
+<span class="fc" id="L172">        sink.section1_();</span>
+<span class="fc" id="L173">    }</span>
+
+    /**
+     * Generate file violations.
+     *
+     * @param input
+     *            the input
+     * @param sink
+     *            the sink
+     * @param locale
+     *            the locale
+     */
+    private void generateFileViolations(CodeNarcAnalysis input, Sink sink, Locale locale) {
+<span class="fc" id="L186">        sink.section1();</span>
+<span class="fc" id="L187">        printSectionTitle(sink, getCodeNarcMessages(locale).getString(&quot;report.codenarc.files&quot;));</span>
+<span class="fc" id="L188">        final Iterator&lt;String&gt; sourceRootDirectories = input.getSourceDirectories().iterator();</span>
+<span class="fc" id="L189">        final CurrentPackageContext context = new CurrentPackageContext();</span>
+<span class="fc" id="L190">        resultWalker.walk(input.getResults(), DIRECTORIES_WITH_FILES.or(FILES).or(SOURCE_ROOTS), results -&gt; {</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (results.isFile()) {</span>
+<span class="fc" id="L192">                printSubSubSectionTitle(sink, toFilePath(context.getCurrentPackage(), results));</span>
+<span class="fc" id="L193">                printTable(sink, new ViolationTableRenderer(locale), results.getViolations());</span>
+            } else {
+<span class="fc bfc" id="L195" title="All 4 branches covered.">                if (isSourceRoot(results) &amp;&amp; sourceRootDirectories.hasNext()) {</span>
+<span class="fc" id="L196">                    printSourceDirectoryTitle(sink, sourceRootDirectories.next(), locale);</span>
+                }
+<span class="fc" id="L198">                context.setCurrentPackage(results);</span>
+            }
+<span class="fc" id="L200">        });</span>
+<span class="fc" id="L201">        sink.section1_();</span>
+<span class="fc" id="L202">    }</span>
+
+    /**
+     * Print section title.
+     *
+     * @param sink
+     *            the sink
+     * @param title
+     *            the title
+     */
+    private void printSectionTitle(Sink sink, String title) {
+<span class="fc" id="L213">        sink.sectionTitle1();</span>
+<span class="fc" id="L214">        sink.text(title);</span>
+<span class="fc" id="L215">        sink.sectionTitle1_();</span>
+<span class="fc" id="L216">    }</span>
+
+    /**
+     * Print source directory title.
+     *
+     * @param sink
+     *            the sink
+     * @param sourceDirectory
+     *            the source directory
+     * @param locale
+     *            the locale
+     */
+    private void printSourceDirectoryTitle(Sink sink, String sourceDirectory, Locale locale) {
+<span class="fc" id="L229">        sink.sectionTitle2();</span>
+<span class="fc" id="L230">        sink.text(getCodeNarcMessages(locale).getString(&quot;report.codenarc.source_directory&quot;) + KEY_VALUE_SEPARATOR);</span>
+<span class="fc" id="L231">        sink.italic();</span>
+<span class="fc" id="L232">        sink.text(sourceDirectory);</span>
+<span class="fc" id="L233">        sink.italic_();</span>
+<span class="fc" id="L234">        sink.sectionTitle2_();</span>
+<span class="fc" id="L235">    }</span>
+
+    /**
+     * Print sub sub section title.
+     *
+     * @param sink
+     *            the sink
+     * @param title
+     *            the title
+     */
+    private void printSubSubSectionTitle(Sink sink, String title) {
+<span class="fc" id="L246">        sink.sectionTitle3();</span>
+<span class="fc" id="L247">        sink.text(title);</span>
+<span class="fc" id="L248">        sink.sectionTitle3_();</span>
+<span class="fc" id="L249">    }</span>
+
+    /**
+     * Print key value.
+     *
+     * @param sink
+     *            the sink
+     * @param key
+     *            the key
+     * @param value
+     *            the value
+     */
+    private void printKeyValue(Sink sink, String key, String value) {
+<span class="fc" id="L262">        sink.paragraph();</span>
+<span class="fc" id="L263">        sink.text(key + KEY_VALUE_SEPARATOR);</span>
+<span class="fc" id="L264">        sink.italic();</span>
+<span class="fc" id="L265">        sink.text(value);</span>
+<span class="fc" id="L266">        sink.italic_();</span>
+<span class="fc" id="L267">        sink.paragraph_();</span>
+<span class="fc" id="L268">    }</span>
+
+    /**
+     * Print paragraph.
+     *
+     * @param sink
+     *            the sink
+     * @param paragraphText
+     *            the paragraph text
+     */
+    private void printParagraph(Sink sink, String paragraphText) {
+<span class="fc" id="L279">        sink.paragraph();</span>
+<span class="fc" id="L280">        sink.text(paragraphText);</span>
+<span class="fc" id="L281">        sink.paragraph_();</span>
+<span class="fc" id="L282">    }</span>
+
+    /**
+     * Print table.
+     *
+     * @param &lt;T&gt;
+     *            the t
+     * @param sink
+     *            the sink
+     * @param renderer
+     *            the renderer
+     * @param elements
+     *            the elements
+     */
+    private &lt;T&gt; void printTable(Sink sink, TableRenderer&lt;T&gt; renderer, List&lt;T&gt; elements) {
+<span class="fc" id="L297">        renderer.renderTable(sink, elements);</span>
+<span class="fc" id="L298">    }</span>
+
+    /**
+     * Print result table.
+     *
+     * @param sink
+     *            the sink
+     * @param renderer
+     *            the renderer
+     * @param root
+     *            the root
+     * @param include
+     *            the include
+     */
+    private void printResultTable(Sink sink, TableRenderer&lt;Results&gt; renderer, Results root,
+            Predicate&lt;Results&gt; include) {
+<span class="fc" id="L314">        renderer.renderTable(sink, renderingCallback -&gt; resultWalker.walk(root, include, renderingCallback));</span>
+<span class="fc" id="L315">    }</span>
+
+    /**
+     * Has violations.
+     *
+     * @param input
+     *            the input
+     *
+     * @return true, if successful
+     */
+    private boolean hasViolations(CodeNarcAnalysis input) {
+<span class="fc bfc" id="L326" title="All 2 branches covered.">        return input.getResults().getNumberOfFilesWithViolations(MAX_PRIORITY, true) &gt; 0;</span>
+    }
+
+    /**
+     * To file path.
+     *
+     * @param directory
+     *            the directory
+     * @param file
+     *            the file
+     *
+     * @return the string
+     */
+    private String toFilePath(Results directory, Results file) {
+<span class="pc bpc" id="L340" title="1 of 2 branches missed.">        return (StringUtils.isBlank(directory.getPath()) ? &quot;&quot; : directory.getPath() + &quot;/&quot;) + file.getPath();</span>
+    }
+
+    /**
+     * Is source root.
+     *
+     * @param results
+     *            the results
+     *
+     * @return true, if successful
+     */
+    private boolean isSourceRoot(Results results) {
+<span class="fc" id="L352">        return results.getPath().isBlank();</span>
+    }
+
+    /**
+     * The Class CurrentPackageContext.
+     */
+    @Getter
+    @Setter
+    private static class CurrentPackageContext {
+
+        /** The current package. */
+        private Results currentPackage;
+
+        /**
+         * Instantiates a new current package context.
+         */
+        private CurrentPackageContext() {
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

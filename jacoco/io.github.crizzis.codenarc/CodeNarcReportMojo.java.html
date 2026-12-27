@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CodeNarcReportMojo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CodeNarc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">io.github.crizzis.codenarc</a> &gt; <span class="el_source">CodeNarcReportMojo.java</span></div><h1>CodeNarcReportMojo.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package io.github.crizzis.codenarc;
+
+import static org.apache.maven.plugins.annotations.LifecyclePhase.SITE;
+
+import io.github.crizzis.codenarc.parser.CodeNarcAnalysis;
+import io.github.crizzis.codenarc.parser.CodeNarcXmlParser;
+import io.github.crizzis.codenarc.report.CodeNarcReportGenerator;
+
+import java.io.File;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.ResourceBundle;
+
+import javax.inject.Inject;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import org.apache.maven.plugins.annotations.Execute;
+import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
+import org.apache.maven.reporting.AbstractMavenReport;
+import org.apache.maven.reporting.MavenReportException;
+
+/**
+ * Create a CodeNarc report (implies the execution of the {@code verify} goal)
+ */
+@Getter
+@Setter
+@Mojo(name = &quot;codenarc&quot;, defaultPhase = SITE)
+@Execute(goal = &quot;verify&quot;)
+public class CodeNarcReportMojo extends AbstractMavenReport {
+
+    /** The xml parser. */
+    private final CodeNarcXmlParser xmlParser;
+    /** The report generator. */
+    private final CodeNarcReportGenerator reportGenerator;
+
+    /**
+     * Instantiates a new code narc report mojo.
+     *
+     * @param xmlParser
+     *            the xml parser
+     * @param reportGenerator
+     *            the report generator
+     */
+    @Inject
+<span class="fc" id="L63">    public CodeNarcReportMojo(CodeNarcXmlParser xmlParser, CodeNarcReportGenerator reportGenerator) {</span>
+<span class="fc" id="L64">        this.xmlParser = xmlParser;</span>
+<span class="fc" id="L65">        this.reportGenerator = reportGenerator;</span>
+<span class="fc" id="L66">    }</span>
+
+    /**
+     * Location where the generated XML report will be created
+     */
+    @Parameter(property = &quot;codenarc.xmlOutputDirectory&quot;, defaultValue = &quot;${project.build.directory}&quot;)
+    private File xmlOutputDirectory;
+
+    /**
+     * Set this to &quot;true&quot; to bypass CodeNarc report generation entirely
+     */
+    @Parameter(property = &quot;codenarc.skip&quot;, defaultValue = &quot;false&quot;)
+    private boolean skip;
+
+    @Override
+    public boolean canGenerateReport() {
+<span class="fc" id="L82">        File xmlOutputFile = getXmlOutputFile();</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (isSkip()) {</span>
+<span class="fc" id="L84">            getLog().info(&quot;Plugin execution skipped&quot;);</span>
+<span class="fc" id="L85">            return false;</span>
+        }
+<span class="pc bpc" id="L87" title="1 of 4 branches missed.">        if (!xmlOutputFile.exists() || !xmlOutputFile.canRead()) {</span>
+<span class="fc" id="L88">            getLog().info(&quot;CodeNarc report %s not found - skipping HTML report generation&quot;</span>
+<span class="fc" id="L89">                    .formatted(xmlOutputFile.getPath()));</span>
+<span class="fc" id="L90">            return false;</span>
+        }
+<span class="fc" id="L92">        return true;</span>
+    }
+
+    @Override
+    protected void executeReport(Locale locale) throws MavenReportException {
+<span class="fc" id="L97">        CodeNarcAnalysis analysis = parseAnalysis();</span>
+<span class="fc" id="L98">        generateReport(analysis, locale);</span>
+<span class="fc" id="L99">    }</span>
+
+    /**
+     * Generate report.
+     *
+     * @param analysis
+     *            the analysis
+     * @param locale
+     *            the locale
+     */
+    private void generateReport(CodeNarcAnalysis analysis, Locale locale) {
+<span class="fc" id="L110">        getLog().info(&quot;Report locale set to &quot; + locale);</span>
+<span class="fc" id="L111">        reportGenerator.generate(analysis, getSink(), locale);</span>
+<span class="fc" id="L112">    }</span>
+
+    @Override
+    public String getOutputPath() {
+<span class="fc" id="L116">        return &quot;codenarc&quot;;</span>
+    }
+
+    /**
+     * @deprecated Use {@link #getOutputPath()} instead.
+     */
+    @Deprecated
+    @Override
+    @SuppressWarnings(&quot;InlineMeSuggester&quot;) // MavenReport still requires this method and it must remain overridable.
+    public String getOutputName() {
+<span class="fc" id="L126">        return getOutputPath();</span>
+    }
+
+    @Override
+    public String getName(Locale locale) {
+<span class="fc" id="L131">        return getCodeNarcMessages(locale).getString(&quot;report.codenarc.name&quot;);</span>
+    }
+
+    @Override
+    public String getDescription(Locale locale) {
+<span class="fc" id="L136">        return getCodeNarcMessages(locale).getString(&quot;report.codenarc.description&quot;);</span>
+    }
+
+    /**
+     * Get code narc messages.
+     *
+     * @param locale
+     *            the locale
+     *
+     * @return the resource bundle
+     */
+    private ResourceBundle getCodeNarcMessages(Locale locale) {
+<span class="fc" id="L148">        return ResourceBundle.getBundle(&quot;codenarc-messages&quot;, locale);</span>
+    }
+
+    /**
+     * Parse analysis.
+     *
+     * @return the code narc analysis
+     *
+     * @throws MavenReportException
+     *             the maven report exception
+     */
+    private CodeNarcAnalysis parseAnalysis() throws MavenReportException {
+<span class="fc" id="L160">        File outputFile = getXmlOutputFile();</span>
+        try {
+<span class="fc" id="L162">            getLog().info(&quot;CodeNarc report XML found, parsing&quot;);</span>
+<span class="fc" id="L163">            CodeNarcAnalysis analysis = xmlParser.parse(outputFile);</span>
+<span class="fc" id="L164">            getLog().info(&quot;Parsing completed&quot;);</span>
+<span class="fc" id="L165">            return analysis;</span>
+<span class="fc" id="L166">        } catch (CodeNarcXmlParser.XmlParserException e) {</span>
+<span class="fc" id="L167">            throw new MavenReportException(&quot;Could not parse: %s&quot;.formatted(outputFile.getAbsolutePath()), e);</span>
+        }
+    }
+
+    /**
+     * Gets the xml output file.
+     *
+     * @return the xml output file
+     */
+    private File getXmlOutputFile() {
+<span class="fc" id="L177">        File outputDirectory = getXmlOutputDirectory();</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">        return (outputDirectory == null ? Path.of(&quot;&quot;) : outputDirectory.toPath()).resolve(&quot;CodeNarc.xml&quot;).toFile();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

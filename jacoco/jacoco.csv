@@ -1,0 +1,22 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+CodeNarc Maven Plugin,io.github.crizzis.codenarc,CodeNarcVerifyMojo,10,294,0,14,3,61,0,22,0,15
+CodeNarc Maven Plugin,io.github.crizzis.codenarc,FileSetResolver.FileSetResolverBuilder,0,7,0,0,0,3,0,2,0,2
+CodeNarc Maven Plugin,io.github.crizzis.codenarc,FileSetResolver,0,165,0,6,0,25,0,16,0,13
+CodeNarc Maven Plugin,io.github.crizzis.codenarc,CodeNarcReportMojo,5,130,2,6,0,33,2,13,0,11
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.parser,CodeNarcXmlParser.NodesAttributesAndCharactersOnly,0,46,0,6,0,6,0,6,0,3
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.parser,CodeNarcAnalysis,0,14,0,0,0,5,0,2,0,2
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.parser,CodeNarcXmlParser,0,37,0,0,0,11,0,3,0,3
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.parser,CodeNarcXmlParser.CodeNarcXmlEventProcessor,4,115,1,15,0,27,2,15,1,8
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.parser,CodeNarcXmlEventConsumer.FileResultsHolder,8,8,0,0,3,1,1,1,1,1
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.parser,CodeNarcXmlParser.XmlParserException,0,4,0,0,0,2,0,1,0,1
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.parser,CodeNarcXmlEventConsumer,8,377,2,16,1,90,2,46,0,39
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.runner,FileSetSourceAnalyzer,10,58,0,0,2,8,1,4,1,4
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.runner,CodeNarcRunnerFactory,0,51,0,2,0,14,0,5,0,4
+CodeNarc Maven Plugin,com.github.hazendaz.maven.codenarc_maven_plugin,HelpMojo,116,657,36,76,23,133,31,41,0,16
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.report,ResultWalker,0,59,0,6,0,12,0,9,0,6
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.report,Localizable,0,4,0,0,0,1,0,1,0,1
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.report,SummaryTableRenderer,5,70,1,6,1,20,1,8,0,3
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.report,PackageSummaryTableRenderer,3,101,2,7,0,21,2,8,0,3
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.report,ViolationTableRenderer,0,64,1,4,0,19,1,5,0,2
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.report,CodeNarcReportGenerator,2,355,1,13,0,91,1,27,0,21
+CodeNarc Maven Plugin,io.github.crizzis.codenarc.report,TableRenderer,0,77,0,2,0,25,0,8,0,7

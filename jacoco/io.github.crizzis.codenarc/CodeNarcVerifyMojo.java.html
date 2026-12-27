@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CodeNarcVerifyMojo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CodeNarc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">io.github.crizzis.codenarc</a> &gt; <span class="el_source">CodeNarcVerifyMojo.java</span></div><h1>CodeNarcVerifyMojo.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package io.github.crizzis.codenarc;
+
+import static org.apache.maven.plugins.annotations.LifecyclePhase.VERIFY;
+import static org.apache.maven.plugins.annotations.ResolutionScope.TEST;
+
+import io.github.crizzis.codenarc.integration.GroovyCompilerPluginIntegration;
+import io.github.crizzis.codenarc.parser.CodeNarcXmlParser;
+import io.github.crizzis.codenarc.runner.CodeNarcConfig;
+import io.github.crizzis.codenarc.runner.CodeNarcRunnerFactory;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.inject.Inject;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import org.apache.maven.execution.MavenSession;
+import org.apache.maven.model.FileSet;
+import org.apache.maven.plugin.AbstractMojo;
+import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
+import org.apache.maven.project.MavenProject;
+import org.codehaus.plexus.util.FileUtils;
+import org.codenarc.CodeNarcRunner;
+import org.codenarc.results.Results;
+
+/**
+ * Perform CodeNarc analysis, and optionally fail the build if specified quality criteria are not met
+ */
+@Getter
+@Setter
+@Mojo(name = &quot;verify&quot;, defaultPhase = VERIFY, requiresDependencyResolution = TEST)
+public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeConfig {
+
+    /** The priority one. */
+    private static final int PRIORITY_ONE = 1;
+    /** The priority two. */
+    private static final int PRIORITY_TWO = 2;
+    /** The priority three. */
+    private static final int PRIORITY_THREE = 3;
+
+    /** The code narc runner factory. */
+    private final CodeNarcRunnerFactory codeNarcRunnerFactory;
+    /** The code narc xml parser. */
+    private final CodeNarcXmlParser codeNarcXmlParser;
+    /** The compiler integrations. */
+    private final Collection&lt;GroovyCompilerPluginIntegration&gt; compilerIntegrations;
+
+    /**
+     * Instantiates a new code narc verify mojo.
+     *
+     * @param codeNarcRunnerFactory
+     *            the code narc runner factory
+     * @param codeNarcXmlParser
+     *            the code narc xml parser
+     * @param compilerIntegrations
+     *            the compiler integrations
+     */
+    @Inject
+    public CodeNarcVerifyMojo(CodeNarcRunnerFactory codeNarcRunnerFactory, CodeNarcXmlParser codeNarcXmlParser,
+<span class="fc" id="L88">            Collection&lt;GroovyCompilerPluginIntegration&gt; compilerIntegrations) {</span>
+<span class="fc" id="L89">        this.codeNarcRunnerFactory = codeNarcRunnerFactory;</span>
+<span class="fc" id="L90">        this.codeNarcXmlParser = codeNarcXmlParser;</span>
+<span class="fc" id="L91">        this.compilerIntegrations = compilerIntegrations;</span>
+<span class="fc" id="L92">    }</span>
+
+    /**
+     * Location where the generated XML report will be created
+     */
+    @Parameter(property = &quot;codenarc.xmlOutputDirectory&quot;, defaultValue = &quot;${project.build.directory}&quot;)
+    private File xmlOutputDirectory;
+
+    /**
+     * Set this to &quot;true&quot; to bypass CodeNarc verification entirely
+     */
+    @Parameter(property = &quot;codenarc.skip&quot;, defaultValue = &quot;false&quot;)
+    private boolean skip;
+
+    /**
+     * A collection of Ant-style file patterns specifying the files to analyze. The patterns defined here are appended
+     * to the inclusion rules of any custom {@link CodeNarcVerifyMojo#sources}/{@link CodeNarcVerifyMojo#testSources}
+     * provided
+     */
+<span class="fc" id="L111">    @Parameter(property = &quot;codenarc.includes&quot;, defaultValue = &quot;**/*.groovy&quot;)</span>
+<span class="fc" id="L112">    private List&lt;String&gt; includes = List.of(&quot;**/*.groovy&quot;);</span>
+
+    /**
+     * A collection of Ant-style file patterns specifying the files to exclude from analysis. Takes precedence over
+     * {@link CodeNarcVerifyMojo#includes}. The patterns defined here are appended to the exclusion rules of any custom
+     * {@link CodeNarcVerifyMojo#sources}/{@link CodeNarcVerifyMojo#testSources} provided
+     */
+    @Parameter(property = &quot;codenarc.excludes&quot;)
+    private List&lt;String&gt; excludes;
+
+    /**
+     * The CodeNarc default rulesets to use. Defaults to
+     * &lt;a href=&quot;https://codenarc.github.io/CodeNarc/codenarc-rules-basic.html&quot;&gt;rulesets/basic.xml&lt;/a&gt;,
+     * &lt;a href=&quot;https://codenarc.github.io/CodeNarc/codenarc-rules-exceptions.html&quot;&gt;rulesets/exceptions.xml&lt;/a&gt;,
+     * &lt;a href=&quot;https://codenarc.github.io/CodeNarc/codenarc-rules-imports.html&quot;&gt;rulesets/imports.xml&lt;/a&gt;
+     */
+<span class="fc" id="L128">    @Parameter(property = &quot;codenarc.defaultRuleSets&quot;, defaultValue = &quot;rulesets/basic.xml,rulesets/exceptions.xml,rulesets/imports.xml&quot;)</span>
+<span class="fc" id="L129">    private List&lt;String&gt; defaultRuleSets = List.of(&quot;rulesets/basic.xml&quot;, &quot;rulesets/exceptions.xml&quot;,</span>
+            &quot;rulesets/imports.xml&quot;);
+
+    /**
+     * A list of custom CodeNarc ruleset files to use
+     */
+<span class="fc" id="L135">    @Parameter(property = &quot;codenarc.additionalRulesets&quot;)</span>
+    private File[] additionalRuleSets = new File[0];
+
+    /**
+     * The filesets containing source files to be analyzed. Defaults to
+     * &lt;code&gt;${project.basedir}/src/main/groovy/**&amp;#47;*.groovy&lt;/code&gt;
+     */
+    @Parameter(property = &quot;codenarc.sources&quot;)
+    private FileSet[] sources;
+
+    /**
+     * The filesets containing source files to be analyzed. Defaults to
+     * &lt;code&gt;${project.basedir}/src/test/groovy/**&amp;#47;*.groovy&lt;/code&gt;
+     */
+    @Parameter(property = &quot;codenarc.testSources&quot;)
+    private FileSet[] testSources;
+
+    /**
+     * Whether to include test classes in the analysis
+     */
+    @Parameter(property = &quot;codenarc.includeTests&quot;, defaultValue = &quot;false&quot;)
+    private boolean includeTests;
+
+    /**
+     * Whether to include main classes in the analysis
+     */
+    @Parameter(property = &quot;codenarc.includeMain&quot;, defaultValue = &quot;true&quot;)
+    private boolean includeMain;
+
+    /**
+     * Maximum number of priority 1 violations allowed before failing the build (the default value of -1 means the build
+     * will not fail even if violations occur)
+     */
+    @Parameter(property = &quot;codenarc.maxPriority1Violations&quot;, defaultValue = &quot;-1&quot;)
+    private int maxPriority1Violations;
+
+    /**
+     * Maximum number of priority 2 violations allowed before failing the build (the default value of -1 means the build
+     * will not fail even if violations occur)
+     */
+    @Parameter(property = &quot;codenarc.maxPriority2Violations&quot;, defaultValue = &quot;-1&quot;)
+    private int maxPriority2Violations;
+
+    /**
+     * Maximum number of priority 3 violations allowed before failing the build (the default value of -1 means the build
+     * will not fail even if violations occur)
+     */
+    @Parameter(property = &quot;codenarc.maxPriority3Violations&quot;, defaultValue = &quot;-1&quot;)
+    private int maxPriority3Violations;
+
+    /**
+     * Whether to ignore any pre-existing CodeNarc XML report. Setting this property to {@code true} is intended for a
+     * scenario in which generating the XML report and failing the build (if violations have been found) needs to be
+     * split into separate executions of this goal
+     */
+    @Parameter(property = &quot;codenarc.ignoreExistingReport&quot;, defaultValue = &quot;true&quot;)
+    private boolean ignoreExistingReport;
+
+    /**
+     * Turn XML output on and off. This will effectively disable generating the HTML report as well. Use this if you
+     * want to fail the build without generating any output files
+     */
+    @Parameter(defaultValue = &quot;true&quot;, property = &quot;codenarc.xmlOutput&quot;, required = true)
+    boolean xmlOutput;
+
+    /** The project. */
+    @Parameter(defaultValue = &quot;${project}&quot;, readonly = true)
+    private MavenProject project;
+
+    /** The session. */
+    @Parameter(defaultValue = &quot;${session}&quot;, readonly = true)
+    private MavenSession session;
+
+    @Override
+    public void execute() throws MojoExecutionException, MojoFailureException {
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        if (!shouldRun()) {</span>
+<span class="fc" id="L211">            return;</span>
+        }
+<span class="fc" id="L213">        Results results = obtainCodeNarcResults();</span>
+<span class="fc" id="L214">        verifyViolationsBelowThreshold(results);</span>
+<span class="fc" id="L215">    }</span>
+
+    /**
+     * Obtain code narc results.
+     *
+     * @return the results
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
+    private Results obtainCodeNarcResults() throws MojoExecutionException {
+<span class="fc bfc" id="L226" title="All 4 branches covered.">        if (!isIgnoreExistingReport() &amp;&amp; getXmlOutputFile().exists()) {</span>
+<span class="fc" id="L227">            return reconstructFromExistingReport();</span>
+        } else {
+<span class="fc" id="L229">            return tryExecuteCheck(obtainCodeNarcRunner());</span>
+        }
+    }
+
+    /**
+     * Reconstruct from existing report.
+     *
+     * @return the results
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
+    private Results reconstructFromExistingReport() throws MojoExecutionException {
+<span class="fc" id="L242">        File outputFile = getXmlOutputFile();</span>
+        try {
+<span class="fc" id="L244">            getLog().info(&quot;Existing CodeNarc report XML found, parsing&quot;);</span>
+<span class="fc" id="L245">            Results results = codeNarcXmlParser.parse(outputFile).getResults();</span>
+<span class="fc" id="L246">            getLog().info(&quot;Parsing completed: (p1=%d; p2=%d; p3=%d)&quot;.formatted(</span>
+<span class="fc" id="L247">                    results.getNumberOfViolationsWithPriority(PRIORITY_ONE, true),</span>
+<span class="fc" id="L248">                    results.getNumberOfViolationsWithPriority(PRIORITY_TWO, true),</span>
+<span class="fc" id="L249">                    results.getNumberOfViolationsWithPriority(PRIORITY_THREE, true)));</span>
+<span class="fc" id="L250">            return results;</span>
+<span class="fc" id="L251">        } catch (CodeNarcXmlParser.XmlParserException e) {</span>
+<span class="fc" id="L252">            throw new MojoExecutionException(&quot;Could not parse: %s&quot;.formatted(outputFile.getAbsolutePath()), e);</span>
+        }
+    }
+
+    /**
+     * Obtain code narc runner.
+     *
+     * @return the code narc runner
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
+    private CodeNarcRunner obtainCodeNarcRunner() throws MojoExecutionException {
+<span class="fc" id="L265">        CodeNarcConfig config = CodeNarcConfig.builder().projectName(project.getName()).outputFile(getXmlOutputFile())</span>
+<span class="fc" id="L266">                .fileSets(resolveFileSets()).ruleSets(resolveRuleSets()).generateXmlReport(isXmlOutput()).build();</span>
+<span class="fc" id="L267">        return codeNarcRunnerFactory.newCodeNarcRunner(config);</span>
+    }
+
+    /**
+     * Gets the xml output file.
+     *
+     * @return the xml output file
+     */
+    private File getXmlOutputFile() {
+<span class="fc" id="L276">        File outputDirectory = getXmlOutputDirectory();</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">        return (outputDirectory == null ? Path.of(&quot;&quot;) : outputDirectory.toPath()).resolve(&quot;CodeNarc.xml&quot;).toFile();</span>
+    }
+
+    /**
+     * Resolve rule sets.
+     *
+     * @return the list
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
+    private List&lt;String&gt; resolveRuleSets() throws MojoExecutionException {
+<span class="fc" id="L289">        List&lt;String&gt; rulesets = Stream.concat(safeToStream(getDefaultRuleSets()),</span>
+<span class="fc" id="L290">                Arrays.stream(getAdditionalRuleSetUrls()).map(Object::toString)).collect(Collectors.toList());</span>
+<span class="fc" id="L291">        getLog().info(&quot;Using rule sets: &quot; + String.join(&quot;, &quot;, rulesets));</span>
+<span class="fc" id="L292">        return rulesets;</span>
+    }
+
+    /**
+     * Gets the additional rule set urls.
+     *
+     * @return the additional rule set urls
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
+    private URL[] getAdditionalRuleSetUrls() throws MojoExecutionException {
+        try {
+<span class="fc" id="L305">            return FileUtils.toURLs(getAdditionalRuleSets());</span>
+<span class="nc" id="L306">        } catch (IOException e) {</span>
+<span class="nc" id="L307">            throw new MojoExecutionException(</span>
+<span class="nc" id="L308">                    &quot;Cannot convert files: %s to URLs&quot;.formatted((Object[]) getAdditionalRuleSets()));</span>
+        }
+    }
+
+    /**
+     * Safe to stream.
+     *
+     * @param &lt;T&gt;
+     *            the t
+     * @param collection
+     *            the collection
+     *
+     * @return the stream
+     */
+    private &lt;T&gt; Stream&lt;T&gt; safeToStream(Collection&lt;T&gt; collection) {
+<span class="fc" id="L323">        return Optional.ofNullable(collection).stream().flatMap(Collection::stream);</span>
+    }
+
+    /**
+     * Resolve file sets.
+     *
+     * @return the list
+     */
+    private List&lt;FileSet&gt; resolveFileSets() {
+<span class="fc" id="L332">        List&lt;FileSet&gt; fileSets = FileSetResolver.builder().project(project).session(session)</span>
+<span class="fc" id="L333">                .pluginIntegrations(getCompilerIntegrations()).scopeConfig(this).resolveFileSets();</span>
+<span class="fc" id="L334">        getLog().info(&quot;Resolved filesets: &quot;);</span>
+<span class="fc" id="L335">        fileSets.forEach(fileSet -&gt; getLog().info(fileSet.toString()));</span>
+<span class="fc" id="L336">        return fileSets;</span>
+    }
+
+    /**
+     * Should run.
+     *
+     * @return true, if successful
+     */
+    private boolean shouldRun() {
+<span class="fc bfc" id="L345" title="All 2 branches covered.">        if (isSkip()) {</span>
+<span class="fc" id="L346">            getLog().info(&quot;Plugin execution skipped&quot;);</span>
+<span class="fc" id="L347">            return false;</span>
+        }
+<span class="fc" id="L349">        return true;</span>
+    }
+
+    /**
+     * Verify violations below threshold.
+     *
+     * @param results
+     *            the results
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     */
+    private void verifyViolationsBelowThreshold(Results results) throws MojoFailureException {
+<span class="fc" id="L362">        verifyViolationsBelowThreshold(results, PRIORITY_ONE, getMaxPriority1Violations());</span>
+<span class="fc" id="L363">        verifyViolationsBelowThreshold(results, PRIORITY_TWO, getMaxPriority2Violations());</span>
+<span class="fc" id="L364">        verifyViolationsBelowThreshold(results, PRIORITY_THREE, getMaxPriority3Violations());</span>
+<span class="fc" id="L365">    }</span>
+
+    /**
+     * Verify violations below threshold.
+     *
+     * @param results
+     *            the results
+     * @param priority
+     *            the priority
+     * @param threshold
+     *            the threshold
+     *
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     */
+    private void verifyViolationsBelowThreshold(Results results, int priority, int threshold)
+            throws MojoFailureException {
+<span class="fc" id="L382">        int actualViolations = results.getNumberOfViolationsWithPriority(priority, true);</span>
+<span class="fc bfc" id="L383" title="All 4 branches covered.">        if (threshold &gt;= 0 &amp;&amp; actualViolations &gt; threshold) {</span>
+<span class="fc" id="L384">            throw new MojoFailureException(&quot;totalPriority%dViolations exceeded threshold of %d errors with %d&quot;</span>
+<span class="fc" id="L385">                    .formatted(priority, threshold, actualViolations));</span>
+        }
+<span class="fc" id="L387">    }</span>
+
+    /**
+     * Try execute check.
+     *
+     * @param runner
+     *            the runner
+     *
+     * @return the results
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     */
+    private Results tryExecuteCheck(CodeNarcRunner runner) throws MojoExecutionException {
+        try {
+<span class="fc" id="L402">            getLog().info(&quot;Executing CodeNarc analysis&quot;);</span>
+<span class="fc" id="L403">            return runner.execute();</span>
+<span class="fc" id="L404">        } catch (Exception e) {</span>
+<span class="fc" id="L405">            throw new MojoExecutionException(&quot;Failed to execute CodeNarc analysis&quot;, e);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

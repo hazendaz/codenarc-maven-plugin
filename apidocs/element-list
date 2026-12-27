@@ -1,3 +1,4 @@
+com.github.hazendaz.maven.codenarc_maven_plugin
 io.github.crizzis.codenarc
 io.github.crizzis.codenarc.integration
 io.github.crizzis.codenarc.parser

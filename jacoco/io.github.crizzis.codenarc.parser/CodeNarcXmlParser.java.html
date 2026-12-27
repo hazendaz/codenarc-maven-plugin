@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CodeNarcXmlParser.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CodeNarc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">io.github.crizzis.codenarc.parser</a> &gt; <span class="el_source">CodeNarcXmlParser.java</span></div><h1>CodeNarcXmlParser.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package io.github.crizzis.codenarc.parser;
+
+import static java.util.Map.entry;
+import static javax.xml.stream.XMLStreamConstants.COMMENT;
+import static javax.xml.stream.XMLStreamConstants.END_DOCUMENT;
+import static javax.xml.stream.XMLStreamConstants.ENTITY_DECLARATION;
+import static javax.xml.stream.XMLStreamConstants.ENTITY_REFERENCE;
+import static javax.xml.stream.XMLStreamConstants.NAMESPACE;
+import static javax.xml.stream.XMLStreamConstants.NOTATION_DECLARATION;
+import static javax.xml.stream.XMLStreamConstants.PROCESSING_INSTRUCTION;
+import static javax.xml.stream.XMLStreamConstants.SPACE;
+import static javax.xml.stream.XMLStreamConstants.START_DOCUMENT;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.function.Consumer;
+
+import javax.inject.Named;
+import javax.inject.Singleton;
+import javax.xml.stream.EventFilter;
+import javax.xml.stream.XMLEventReader;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.events.Characters;
+import javax.xml.stream.events.EndElement;
+import javax.xml.stream.events.StartElement;
+import javax.xml.stream.events.XMLEvent;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * CodeNarc XML report parser. This class converts XML CodeNarc output files into instances of
+ * {@link org.codenarc.results.Results}
+ */
+@Named
+@Singleton
+public class CodeNarcXmlParser {
+
+    /** The factory. */
+<span class="fc" id="L61">    private static final XMLInputFactory FACTORY = XMLInputFactory.newInstance();</span>
+
+    /**
+     * Instantiates a new code narc xml parser.
+     */
+<span class="fc" id="L66">    public CodeNarcXmlParser() {</span>
+<span class="fc" id="L67">    }</span>
+
+    /**
+     * Parse.
+     *
+     * @param xmlReport
+     *            the xml report
+     *
+     * @return the code narc analysis
+     *
+     * @throws XmlParserException
+     *             the xml parser exception
+     */
+    public CodeNarcAnalysis parse(File xmlReport) throws XmlParserException {
+<span class="fc" id="L81">        try (InputStream xmlInput = Files.newInputStream(xmlReport.toPath())) {</span>
+<span class="fc" id="L82">            XMLEventReader xmlEventReader = FACTORY.createFilteredReader(FACTORY.createXMLEventReader(xmlInput),</span>
+<span class="fc" id="L83">                    NodesAttributesAndCharactersOnly.filter());</span>
+<span class="fc" id="L84">            CodeNarcXmlEventProcessor processor = new CodeNarcXmlEventProcessor(xmlEventReader);</span>
+<span class="fc" id="L85">            processor.process();</span>
+<span class="fc" id="L86">            return processor.getAnalysis();</span>
+<span class="fc" id="L87">        } catch (IOException | XMLStreamException | ClassCastException | IllegalArgumentException</span>
+                | IllegalStateException | NoSuchElementException e) {
+<span class="fc" id="L89">            throw new XmlParserException(e);</span>
+        }
+    }
+
+    /**
+     * The Class CodeNarcXmlEventProcessor.
+     */
+    @RequiredArgsConstructor
+    @Getter
+    private static class CodeNarcXmlEventProcessor {
+
+        /** The event reader. */
+        private final XMLEventReader eventReader;
+
+        /** The consumer. */
+        private final CodeNarcXmlEventConsumer consumer = new CodeNarcXmlEventConsumer();
+
+        /** The end element consumer methods. */
+        private final Map&lt;String, Consumer&lt;EndElement&gt;&gt; END_ELEMENT_CONSUMER_METHODS = Map.ofEntries(
+                entry(&quot;CodeNarc&quot;, consumer::consumeEndCodeNarc), entry(&quot;Report&quot;, consumer::consumeEndReport),
+                entry(&quot;Project&quot;, consumer::consumeEndProject),
+                entry(&quot;SourceDirectory&quot;, consumer::consumeEndSourceDirectory),
+                entry(&quot;PackageSummary&quot;, consumer::consumeEndPackageSummary),
+                entry(&quot;Package&quot;, consumer::consumeEndPackage), entry(&quot;File&quot;, consumer::consumeEndFile),
+                entry(&quot;Violation&quot;, consumer::consumeEndViolation), entry(&quot;SourceLine&quot;, consumer::consumeEndSourceLine),
+                entry(&quot;Message&quot;, consumer::consumeEndMessage));
+
+        /** The start element consumer methods. */
+        private final Map&lt;String, Consumer&lt;StartElement&gt;&gt; START_ELEMENT_CONSUMER_METHODS = Map.ofEntries(
+                entry(&quot;CodeNarc&quot;, consumer::consumeStartCodeNarc), entry(&quot;Report&quot;, consumer::consumeStartReport),
+                entry(&quot;Project&quot;, consumer::consumeStartProject),
+                entry(&quot;SourceDirectory&quot;, consumer::consumeStartSourceDirectory),
+                entry(&quot;PackageSummary&quot;, consumer::consumeStartPackageSummary),
+                entry(&quot;Package&quot;, consumer::consumeStartPackage), entry(&quot;File&quot;, consumer::consumeStartFile),
+                entry(&quot;Violation&quot;, consumer::consumeStartViolation),
+                entry(&quot;SourceLine&quot;, consumer::consumeStartSourceLine), entry(&quot;Message&quot;, consumer::consumeStartMessage));
+
+        /**
+         * Process.
+         *
+         * @throws XMLStreamException
+         *             the xml stream exception
+         */
+        void process() throws XMLStreamException {
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            while (eventReader.hasNext()) {</span>
+<span class="fc" id="L134">                XMLEvent xmlEvent = eventReader.nextEvent();</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">                if (xmlEvent.isStartElement()) {</span>
+<span class="fc" id="L136">                    handleStartElement(eventReader, xmlEvent.asStartElement());</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">                } else if (xmlEvent.isEndElement()) {</span>
+<span class="fc" id="L138">                    handleEndElement(xmlEvent.asEndElement());</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">                } else if (xmlEvent.isCharacters()) {</span>
+<span class="fc" id="L140">                    handleCharacters(xmlEvent.asCharacters());</span>
+                }
+<span class="fc" id="L142">            }</span>
+<span class="fc" id="L143">        }</span>
+
+        /**
+         * Handle characters.
+         *
+         * @param characters
+         *            the characters
+         */
+        private void handleCharacters(Characters characters) {
+<span class="fc" id="L152">            consumer.consumeCharacters(characters);</span>
+<span class="fc" id="L153">        }</span>
+
+        /**
+         * Handle end element.
+         *
+         * @param endElement
+         *            the end element
+         */
+        private void handleEndElement(EndElement endElement) {
+<span class="fc" id="L162">            String name = endElement.getName().getLocalPart();</span>
+<span class="pc" id="L163">            END_ELEMENT_CONSUMER_METHODS.getOrDefault(name, element -&gt; verifyIgnoredTag(name)).accept(endElement);</span>
+<span class="fc" id="L164">        }</span>
+
+        /**
+         * Handle start element.
+         *
+         * @param eventReader
+         *            the event reader
+         * @param startElement
+         *            the start element
+         *
+         * @throws XMLStreamException
+         *             the xml stream exception
+         */
+        private void handleStartElement(XMLEventReader eventReader, StartElement startElement)
+                throws XMLStreamException {
+<span class="fc" id="L179">            String name = startElement.getName().getLocalPart();</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">            if (consumer.getSkippedTags().contains(name)) {</span>
+<span class="fc" id="L181">                skipUntilEnd(eventReader, name);</span>
+            }
+<span class="fc" id="L183">            START_ELEMENT_CONSUMER_METHODS.getOrDefault(name, element -&gt; verifyIgnoredTag(name)).accept(startElement);</span>
+<span class="fc" id="L184">        }</span>
+
+        /**
+         * Skip until end.
+         *
+         * @param eventReader
+         *            the event reader
+         * @param name
+         *            the name
+         *
+         * @throws XMLStreamException
+         *             the xml stream exception
+         */
+        private void skipUntilEnd(XMLEventReader eventReader, String name) throws XMLStreamException {
+            XMLEvent xmlEvent;
+            do {
+<span class="fc" id="L200">                xmlEvent = eventReader.nextEvent();</span>
+<span class="fc bfc" id="L201" title="All 4 branches covered.">            } while (!xmlEvent.isEndElement() || !xmlEvent.asEndElement().getName().getLocalPart().equals(name));</span>
+<span class="fc" id="L202">        }</span>
+
+        /**
+         * Verify ignored tag.
+         *
+         * @param name
+         *            the name
+         */
+        private void verifyIgnoredTag(String name) {
+<span class="fc bfc" id="L211" title="All 2 branches covered.">            if (!consumer.getIgnoredTags().contains(name)) {</span>
+<span class="fc" id="L212">                throw new IllegalArgumentException(&quot;Unrecognized tag &quot; + name);</span>
+            }
+<span class="fc" id="L214">        }</span>
+
+        /**
+         * Gets the analysis.
+         *
+         * @return the analysis
+         */
+        private CodeNarcAnalysis getAnalysis() {
+<span class="fc" id="L222">            return consumer.getAnalysis();</span>
+        }
+    }
+
+    /**
+     * The Class NodesAttributesAndCharactersOnly.
+     */
+    private static class NodesAttributesAndCharactersOnly implements EventFilter {
+
+        /** The ignored events. */
+<span class="fc" id="L232">        private static final List&lt;Integer&gt; IGNORED_EVENTS = List.of(START_DOCUMENT, END_DOCUMENT, ENTITY_DECLARATION,</span>
+<span class="fc" id="L233">                ENTITY_REFERENCE, COMMENT, PROCESSING_INSTRUCTION, NAMESPACE, SPACE, NOTATION_DECLARATION);</span>
+
+        /**
+         * Instantiates a new nodes attributes and characters only.
+         */
+        private NodesAttributesAndCharactersOnly() {
+        }
+
+        /**
+         * Filter.
+         *
+         * @return the event filter
+         */
+        private static EventFilter filter() {
+<span class="fc" id="L247">            return new NodesAttributesAndCharactersOnly();</span>
+        }
+
+        @Override
+        public boolean accept(XMLEvent event) {
+<span class="fc bfc" id="L252" title="All 2 branches covered.">            if (event.isCharacters()) {</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">                return !event.asCharacters().isWhiteSpace();</span>
+            }
+<span class="fc bfc" id="L255" title="All 2 branches covered.">            return !IGNORED_EVENTS.contains(event.getEventType());</span>
+        }
+    }
+
+    /**
+     * The Class XmlParserException.
+     */
+    public static class XmlParserException extends Exception {
+
+        /** The serial version uid. */
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * Instantiates a new xml parser exception.
+         *
+         * @param cause
+         *            the cause
+         */
+        public XmlParserException(Throwable cause) {
+<span class="fc" id="L274">            super(cause);</span>
+<span class="fc" id="L275">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

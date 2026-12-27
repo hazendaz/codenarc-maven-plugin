@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FileSetResolver.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CodeNarc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">io.github.crizzis.codenarc</a> &gt; <span class="el_source">FileSetResolver.java</span></div><h1>FileSetResolver.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package io.github.crizzis.codenarc;
+
+import static org.apache.commons.lang3.ArrayUtils.isEmpty;
+
+import io.github.crizzis.codenarc.integration.GroovyCompilerPluginIntegration;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import lombok.Builder;
+import lombok.RequiredArgsConstructor;
+
+import org.apache.maven.execution.MavenSession;
+import org.apache.maven.model.FileSet;
+import org.apache.maven.project.MavenProject;
+
+/**
+ * Resolves file sets used for CodeNarc analysis based on the plugin's configuration
+ */
+@RequiredArgsConstructor
+@Builder
+class FileSetResolver {
+
+    /** The default test file set. */
+    private static final String DEFAULT_TEST_FILE_SET = &quot;src/test/groovy&quot;;
+    /** The default main file set. */
+    private static final String DEFAULT_MAIN_FILE_SET = &quot;src/main/groovy&quot;;
+
+    /** The scope config. */
+    private final AnalysisScopeConfig scopeConfig;
+    /** The plugin integrations. */
+    private final Collection&lt;GroovyCompilerPluginIntegration&gt; pluginIntegrations;
+    /** The project. */
+    private final MavenProject project;
+    /** The session. */
+    private final MavenSession session;
+
+    /**
+     * Resolve file sets.
+     *
+     * @return the list
+     */
+    List&lt;FileSet&gt; resolveFileSets() {
+<span class="fc" id="L67">        return Stream.concat(</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                scopeConfig.isIncludeMain() ? filterFileSets(obtainEffectiveMainSources()).stream()</span>
+<span class="fc" id="L69">                        : List.&lt;FileSet&gt; of().stream(),</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                scopeConfig.isIncludeTests() ? filterFileSets(obtainEffectiveTestSources()).stream()</span>
+<span class="fc" id="L71">                        : List.&lt;FileSet&gt; of().stream())</span>
+<span class="fc" id="L72">                .collect(Collectors.toCollection(ArrayList::new));</span>
+    }
+
+    /**
+     * Obtain effective test sources.
+     *
+     * @return the file set[]
+     */
+    private FileSet[] obtainEffectiveTestSources() {
+<span class="fc" id="L81">        return obtainEffectiveSourcesFromIntegration(</span>
+<span class="fc" id="L82">                integration -&gt; integration.getTestSources(project.getBuild(), session)).orElseGet(</span>
+<span class="fc" id="L83">                        () -&gt; obtainEffectiveSourcesFromConfig(scopeConfig.getTestSources(), DEFAULT_TEST_FILE_SET));</span>
+    }
+
+    /**
+     * Obtain effective sources from integration.
+     *
+     * @param getter
+     *            the getter
+     *
+     * @return the optional
+     */
+    private Optional&lt;FileSet[]&gt; obtainEffectiveSourcesFromIntegration(
+            Function&lt;GroovyCompilerPluginIntegration, Optional&lt;FileSet[]&gt;&gt; getter) {
+<span class="fc" id="L96">        return pluginIntegrations.stream().map(getter).flatMap(Optional::stream).findAny();</span>
+    }
+
+    /**
+     * Obtain effective main sources.
+     *
+     * @return the file set[]
+     */
+    private FileSet[] obtainEffectiveMainSources() {
+<span class="fc" id="L105">        return obtainEffectiveSourcesFromIntegration(integration -&gt; integration.getSources(project.getBuild(), session))</span>
+<span class="fc" id="L106">                .orElseGet(() -&gt; obtainEffectiveSourcesFromConfig(scopeConfig.getSources(), DEFAULT_MAIN_FILE_SET));</span>
+    }
+
+    /**
+     * Obtain effective sources from config.
+     *
+     * @param declaredSources
+     *            the declared sources
+     * @param defaultDirectory
+     *            the default directory
+     *
+     * @return the file set[]
+     */
+    private FileSet[] obtainEffectiveSourcesFromConfig(FileSet[] declaredSources, String defaultDirectory) {
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (!isEmpty(declaredSources)) {</span>
+<span class="fc" id="L121">            return declaredSources;</span>
+        }
+<span class="fc" id="L123">        return getFileSet(defaultDirectory);</span>
+    }
+
+    /**
+     * Get file set.
+     *
+     * @param directory
+     *            the directory
+     *
+     * @return the file set[]
+     */
+    private FileSet[] getFileSet(String directory) {
+<span class="fc" id="L135">        FileSet defaultFileSet = new FileSet();</span>
+<span class="fc" id="L136">        defaultFileSet.setDirectory(directory);</span>
+<span class="fc" id="L137">        return new FileSet[] { defaultFileSet };</span>
+    }
+
+    /**
+     * Filter file sets.
+     *
+     * @param fileSets
+     *            the file sets
+     *
+     * @return the list
+     */
+    private List&lt;FileSet&gt; filterFileSets(FileSet[] fileSets) {
+<span class="fc" id="L149">        return Arrays.stream(fileSets).map(this::getFilteredFileSetCopy).collect(Collectors.toList());</span>
+    }
+
+    /**
+     * Get filtered file set copy.
+     *
+     * @param source
+     *            the source
+     *
+     * @return the file set
+     */
+    private FileSet getFilteredFileSetCopy(FileSet source) {
+<span class="fc" id="L161">        FileSet copy = source.clone();</span>
+<span class="fc" id="L162">        copy.setIncludes(concatDistinct(copy.getIncludes(), scopeConfig.getIncludes()));</span>
+<span class="fc" id="L163">        copy.setExcludes(concatDistinct(copy.getExcludes(), scopeConfig.getExcludes()));</span>
+<span class="fc" id="L164">        return copy;</span>
+    }
+
+    /**
+     * Concat distinct.
+     *
+     * @param left
+     *            the left
+     * @param right
+     *            the right
+     *
+     * @return the list
+     */
+    private List&lt;String&gt; concatDistinct(List&lt;String&gt; left, List&lt;String&gt; right) {
+<span class="fc" id="L178">        return Stream.of(left, right).filter(Objects::nonNull).filter(Predicate.not(Collection::isEmpty))</span>
+<span class="fc" id="L179">                .flatMap(Collection::stream).distinct().collect(Collectors.toList());</span>
+    }
+
+    /**
+     * The Class FileSetResolverBuilder.
+     */
+    @SuppressWarnings(&quot;unused&quot;)
+    static class FileSetResolverBuilder {
+
+        /**
+         * Instantiates a new file set resolver builder.
+         */
+<span class="fc" id="L191">        FileSetResolverBuilder() {</span>
+<span class="fc" id="L192">        }</span>
+
+        /**
+         * Resolve file sets.
+         *
+         * @return the list
+         */
+        public List&lt;FileSet&gt; resolveFileSets() {
+<span class="fc" id="L200">            return build().resolveFileSets();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

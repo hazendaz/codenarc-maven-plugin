@@ -1,0 +1,581 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CodeNarcXmlEventConsumer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CodeNarc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">io.github.crizzis.codenarc.parser</a> &gt; <span class="el_source">CodeNarcXmlEventConsumer.java</span></div><h1>CodeNarcXmlEventConsumer.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package io.github.crizzis.codenarc.parser;
+
+import com.google.common.collect.MoreCollectors;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.Set;
+
+import javax.xml.namespace.QName;
+import javax.xml.stream.events.Characters;
+import javax.xml.stream.events.EndElement;
+import javax.xml.stream.events.StartElement;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import org.codenarc.results.DirectoryResults;
+import org.codenarc.results.FileResults;
+import org.codenarc.results.Results;
+import org.codenarc.rule.StubRule;
+import org.codenarc.rule.Violation;
+
+/**
+ * The Class CodeNarcXmlEventConsumer.
+ */
+class CodeNarcXmlEventConsumer {
+
+    /** The path separator. */
+    public static final String PATH_SEPARATOR = &quot;/&quot;;
+    /** The current context. */
+<span class="fc" id="L51">    private final Deque&lt;Object&gt; currentContext = new ArrayDeque&lt;&gt;();</span>
+
+    /**
+     * Instantiates a new code narc xml event consumer.
+     */
+<span class="fc" id="L56">    CodeNarcXmlEventConsumer() {</span>
+<span class="fc" id="L57">    }</span>
+
+    /**
+     * Gets the ignored tags.
+     *
+     * @return the ignored tags
+     */
+    Set&lt;String&gt; getIgnoredTags() {
+<span class="fc" id="L65">        return Set.of(&quot;Rules&quot;, &quot;Rule&quot;, &quot;Description&quot;);</span>
+    }
+
+    /**
+     * Gets the skipped tags.
+     *
+     * @return the skipped tags
+     */
+    Set&lt;String&gt; getSkippedTags() {
+<span class="fc" id="L74">        return Set.of(&quot;Rules&quot;);</span>
+    }
+
+    /**
+     * Consume characters.
+     *
+     * @param characters
+     *            the characters
+     */
+    void consumeCharacters(Characters characters) {
+<span class="fc" id="L84">        peekAs(TextHolder.class).setValue(characters.getData());</span>
+<span class="fc" id="L85">    }</span>
+
+    /**
+     * Consume start code narc.
+     *
+     * @param codeNarc
+     *            the code narc
+     */
+    void consumeStartCodeNarc(StartElement codeNarc) {
+<span class="fc" id="L94">        CodeNarcAnalysis analysis = new CodeNarcAnalysis();</span>
+<span class="fc" id="L95">        analysis.setCodeNarcVersion(getVersion(codeNarc));</span>
+<span class="fc" id="L96">        currentContext.push(analysis);</span>
+<span class="fc" id="L97">    }</span>
+
+    /**
+     * Consume start report.
+     *
+     * @param startElement
+     *            the start element
+     */
+    void consumeStartReport(StartElement startElement) {
+<span class="fc" id="L106">        peekAs(CodeNarcAnalysis.class).setReportTimestamp(getTimestamp(startElement));</span>
+<span class="fc" id="L107">    }</span>
+
+    /**
+     * Consume start project.
+     *
+     * @param startElement
+     *            the start element
+     */
+    void consumeStartProject(StartElement startElement) {
+<span class="fc" id="L116">        peekAs(CodeNarcAnalysis.class).setProjectTitle(getTitle(startElement));</span>
+<span class="fc" id="L117">    }</span>
+
+    /**
+     * Consume start source directory.
+     *
+     * @param startElement
+     *            the start element
+     */
+    void consumeStartSourceDirectory(StartElement startElement) {
+<span class="fc" id="L126">        currentContext.push(new SourceDirectoryHolder());</span>
+<span class="fc" id="L127">    }</span>
+
+    /**
+     * Consume start package summary.
+     *
+     * @param packageSummary
+     *            the package summary
+     */
+    void consumeStartPackageSummary(StartElement packageSummary) {
+<span class="fc" id="L136">        currentContext.push(new DirectoryResults(null));</span>
+<span class="fc" id="L137">    }</span>
+
+    /**
+     * Consume start package.
+     *
+     * @param packageElement
+     *            the package element
+     */
+    void consumeStartPackage(StartElement packageElement) {
+<span class="fc" id="L146">        currentContext.push(new DirectoryResults(getPath(packageElement)));</span>
+<span class="fc" id="L147">    }</span>
+
+    /**
+     * Consume start file.
+     *
+     * @param file
+     *            the file
+     */
+    void consumeStartFile(StartElement file) {
+<span class="fc" id="L156">        currentContext.push(new FileResultsHolder(getName(file), new ArrayList&lt;Violation&gt;()));</span>
+<span class="fc" id="L157">    }</span>
+
+    /**
+     * Consume start violation.
+     *
+     * @param violationElement
+     *            the violation element
+     */
+    void consumeStartViolation(StartElement violationElement) {
+<span class="fc" id="L166">        Violation violation = new Violation();</span>
+<span class="fc" id="L167">        violation.setLineNumber(getLineNumber(violationElement));</span>
+<span class="fc" id="L168">        StubRule rule = new StubRule(getPriority(violationElement));</span>
+<span class="fc" id="L169">        rule.setName(getRuleName(violationElement));</span>
+<span class="fc" id="L170">        violation.setRule(rule);</span>
+<span class="fc" id="L171">        currentContext.push(violation);</span>
+<span class="fc" id="L172">    }</span>
+
+    /**
+     * Consume start source line.
+     *
+     * @param sourceLine
+     *            the source line
+     */
+    void consumeStartSourceLine(StartElement sourceLine) {
+<span class="fc" id="L181">        currentContext.push(new SourceLineHolder());</span>
+<span class="fc" id="L182">    }</span>
+
+    /**
+     * Consume start message.
+     *
+     * @param message
+     *            the message
+     */
+    void consumeStartMessage(StartElement message) {
+<span class="fc" id="L191">        currentContext.push(new MessageHolder());</span>
+<span class="fc" id="L192">    }</span>
+
+    /**
+     * Consume end code narc.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndCodeNarc(EndElement endElement) {
+<span class="fc" id="L201">        Results packageSummary = popAs(Results.class);</span>
+<span class="fc" id="L202">        peekAs(CodeNarcAnalysis.class).setResults(packageSummary);</span>
+<span class="fc" id="L203">    }</span>
+
+    /**
+     * Consume end report.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndReport(EndElement endElement) {
+<span class="fc" id="L212">    }</span>
+
+    /**
+     * Consume end project.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndProject(EndElement endElement) {
+<span class="fc" id="L221">    }</span>
+
+    /**
+     * Consume end source directory.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndSourceDirectory(EndElement endElement) {
+<span class="fc" id="L230">        SourceDirectoryHolder sourceDirectory = popAs(SourceDirectoryHolder.class);</span>
+<span class="fc" id="L231">        peekAs(CodeNarcAnalysis.class).addSourceDirectory(sourceDirectory.getValue());</span>
+<span class="fc" id="L232">    }</span>
+
+    /**
+     * Consume end package summary.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndPackageSummary(EndElement endElement) {
+<span class="fc" id="L241">    }</span>
+
+    /**
+     * Consume end package.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndPackage(EndElement endElement) {
+<span class="fc" id="L250">        DirectoryResults child = popAs(DirectoryResults.class);</span>
+<span class="fc" id="L251">        DirectoryResults parent = peekAs(DirectoryResults.class);</span>
+<span class="fc" id="L252">        embedChildInParent(child, parent);</span>
+<span class="fc" id="L253">    }</span>
+
+    /**
+     * Embed child in parent.
+     *
+     * @param child
+     *            the child
+     * @param parent
+     *            the parent
+     */
+    private void embedChildInParent(DirectoryResults child, DirectoryResults parent) {
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        if (child.getPath().isEmpty()) {</span>
+<span class="fc" id="L265">            parent.addChild(child);</span>
+<span class="fc" id="L266">            return;</span>
+        }
+<span class="fc" id="L268">        DirectoryResults previous = null;</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">        while (parent != null) {</span>
+<span class="fc" id="L270">            previous = parent;</span>
+<span class="fc" id="L271">            parent = findAntecedentForPath(parent, child.getPath());</span>
+        }
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">        if (previous != null) {</span>
+<span class="fc" id="L274">            previous.addChild(child);</span>
+        }
+<span class="fc" id="L276">    }</span>
+
+    /**
+     * Find antecedent for path.
+     *
+     * @param parent
+     *            the parent
+     * @param path
+     *            the path
+     *
+     * @return the directory results
+     */
+    private DirectoryResults findAntecedentForPath(DirectoryResults parent, String path) {
+<span class="fc" id="L289">        ListIterator&lt;Results&gt; childIterator = parent.getChildren().listIterator(parent.getChildren().size());</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">        while (childIterator.hasPrevious()) {</span>
+<span class="fc" id="L291">            Results previous = childIterator.previous();</span>
+<span class="fc bfc" id="L292" title="All 4 branches covered.">            if (!previous.isFile() &amp;&amp; isAntecedentForPath(previous, path)) {</span>
+<span class="fc" id="L293">                return (DirectoryResults) previous;</span>
+            }
+<span class="fc" id="L295">        }</span>
+<span class="fc" id="L296">        return null;</span>
+    }
+
+    /**
+     * Is antecedent for path.
+     *
+     * @param directory
+     *            the directory
+     * @param path
+     *            the path
+     *
+     * @return true, if successful
+     */
+    private boolean isAntecedentForPath(Results directory, String path) {
+<span class="fc bfc" id="L310" title="All 4 branches covered.">        return directory.getPath().isEmpty() || path.startsWith(directory.getPath() + PATH_SEPARATOR);</span>
+    }
+
+    /**
+     * Consume end file.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndFile(EndElement endElement) {
+<span class="fc" id="L320">        FileResultsHolder child = popAs(FileResultsHolder.class);</span>
+<span class="fc" id="L321">        peekAs(DirectoryResults.class).addChild(child.toFileResults());</span>
+<span class="fc" id="L322">    }</span>
+
+    /**
+     * Consume end violation.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndViolation(EndElement endElement) {
+<span class="fc" id="L331">        Violation child = popAs(Violation.class);</span>
+<span class="fc" id="L332">        peekAs(FileResultsHolder.class).getViolations().add(child);</span>
+<span class="fc" id="L333">    }</span>
+
+    /**
+     * Consume end source line.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndSourceLine(EndElement endElement) {
+<span class="fc" id="L342">        SourceLineHolder child = popAs(SourceLineHolder.class);</span>
+<span class="fc" id="L343">        peekAs(Violation.class).setSourceLine(child.getValue());</span>
+<span class="fc" id="L344">    }</span>
+
+    /**
+     * Consume end message.
+     *
+     * @param endElement
+     *            the end element
+     */
+    void consumeEndMessage(EndElement endElement) {
+<span class="fc" id="L353">        MessageHolder child = popAs(MessageHolder.class);</span>
+<span class="fc" id="L354">        peekAs(Violation.class).setMessage(child.getValue());</span>
+<span class="fc" id="L355">    }</span>
+
+    /**
+     * Get version.
+     *
+     * @param startElement
+     *            the start element
+     *
+     * @return the string
+     */
+    private String getVersion(StartElement startElement) {
+<span class="fc" id="L366">        return getAttributeValue(startElement, &quot;version&quot;);</span>
+    }
+
+    /**
+     * Get timestamp.
+     *
+     * @param startElement
+     *            the start element
+     *
+     * @return the string
+     */
+    private String getTimestamp(StartElement startElement) {
+<span class="fc" id="L378">        return getAttributeValue(startElement, &quot;timestamp&quot;);</span>
+    }
+
+    /**
+     * Get title.
+     *
+     * @param startElement
+     *            the start element
+     *
+     * @return the string
+     */
+    private String getTitle(StartElement startElement) {
+<span class="fc" id="L390">        return getAttributeValue(startElement, &quot;title&quot;);</span>
+    }
+
+    /**
+     * Get path.
+     *
+     * @param startElement
+     *            the start element
+     *
+     * @return the string
+     */
+    private String getPath(StartElement startElement) {
+<span class="fc" id="L402">        return getAttributeValue(startElement, &quot;path&quot;);</span>
+    }
+
+    /**
+     * Get name.
+     *
+     * @param startElement
+     *            the start element
+     *
+     * @return the string
+     */
+    private String getName(StartElement startElement) {
+<span class="fc" id="L414">        return getAttributeValue(startElement, &quot;name&quot;);</span>
+    }
+
+    /**
+     * Get rule name.
+     *
+     * @param startElement
+     *            the start element
+     *
+     * @return the string
+     */
+    private String getRuleName(StartElement startElement) {
+<span class="fc" id="L426">        return getAttributeValue(startElement, &quot;ruleName&quot;);</span>
+    }
+
+    /**
+     * Get priority.
+     *
+     * @param startElement
+     *            the start element
+     *
+     * @return the integer
+     */
+    private Integer getPriority(StartElement startElement) {
+<span class="fc" id="L438">        return Integer.valueOf(getAttributeValue(startElement, &quot;priority&quot;));</span>
+    }
+
+    /**
+     * Get line number.
+     *
+     * @param startElement
+     *            the start element
+     *
+     * @return the integer
+     */
+    private Integer getLineNumber(StartElement startElement) {
+<span class="fc" id="L450">        return Integer.valueOf(getAttributeValue(startElement, &quot;lineNumber&quot;));</span>
+    }
+
+    /**
+     * Get attribute value.
+     *
+     * @param startElement
+     *            the start element
+     * @param name
+     *            the name
+     *
+     * @return the string
+     */
+    private String getAttributeValue(StartElement startElement, String name) {
+<span class="fc" id="L464">        return startElement.getAttributeByName(new QName(name)).getValue();</span>
+    }
+
+    /**
+     * Pop as.
+     *
+     * @param &lt;T&gt;
+     *            the t
+     * @param expectedClass
+     *            the expected class
+     *
+     * @return the t
+     */
+    private &lt;T&gt; T popAs(Class&lt;T&gt; expectedClass) {
+<span class="fc" id="L478">        return expectedClass.cast(currentContext.pop());</span>
+    }
+
+    /**
+     * Peek as.
+     *
+     * @param &lt;T&gt;
+     *            the t
+     * @param expectedClass
+     *            the expected class
+     *
+     * @return the t
+     */
+    private &lt;T&gt; T peekAs(Class&lt;T&gt; expectedClass) {
+<span class="fc" id="L492">        return expectedClass.cast(currentContext.peek());</span>
+    }
+
+    /**
+     * Gets the analysis.
+     *
+     * @return the analysis
+     */
+    public CodeNarcAnalysis getAnalysis() {
+<span class="pc bpc" id="L501" title="1 of 2 branches missed.">        if (currentContext.size() &gt; 1) {</span>
+<span class="nc" id="L502">            throw new IllegalStateException(&quot;Malformed XML report input, &quot; + currentContext + &quot; left to parse&quot;);</span>
+        }
+<span class="fc" id="L504">        return (CodeNarcAnalysis) currentContext.stream().collect(MoreCollectors.onlyElement());</span>
+    }
+
+    /**
+     * The Interface TextHolder.
+     */
+    private interface TextHolder {
+        /**
+         * Sets the value.
+         *
+         * @param value
+         *            the value
+         */
+        void setValue(String value);
+    }
+
+    /**
+     * The Class SourceDirectoryHolder.
+     */
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    private static class SourceDirectoryHolder implements TextHolder {
+        /** The value. */
+        private String value;
+    }
+
+    /**
+     * The Class SourceLineHolder.
+     */
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    private static class SourceLineHolder implements TextHolder {
+        /** The value. */
+        private String value;
+    }
+
+    /**
+     * The Class MessageHolder.
+     */
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    private static class MessageHolder implements TextHolder {
+        /** The value. */
+        private String value;
+    }
+
+    /**
+     * The Class FileResultsHolder.
+     */
+    @Getter
+    @Setter
+    @AllArgsConstructor
+    private static class FileResultsHolder { // needed because FileResults does not allow for appending new violations
+        /** The name. */
+        private String name;
+        /** The violations. */
+<span class="nc" id="L563">        private List&lt;Violation&gt; violations = new ArrayList&lt;&gt;();</span>
+
+        /**
+         * Instantiates a new file results holder.
+         */
+<span class="nc" id="L568">        private FileResultsHolder() {</span>
+<span class="nc" id="L569">        }</span>
+
+        /**
+         * To file results.
+         *
+         * @return the results
+         */
+        private Results toFileResults() {
+<span class="fc" id="L577">            return new FileResults(name, violations);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

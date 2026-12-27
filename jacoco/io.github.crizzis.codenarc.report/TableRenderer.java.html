@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TableRenderer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CodeNarc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">io.github.crizzis.codenarc.report</a> &gt; <span class="el_source">TableRenderer.java</span></div><h1>TableRenderer.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package io.github.crizzis.codenarc.report;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import org.apache.maven.doxia.sink.Sink;
+
+/**
+ * The Interface TableRenderer.
+ *
+ * @param &lt;T&gt;
+ *            the t
+ */
+public interface TableRenderer&lt;T&gt; {
+
+    /**
+     * Render table.
+     *
+     * @param sink
+     *            the sink
+     * @param callback
+     *            the callback
+     */
+    default void renderTable(Sink sink, Consumer&lt;Consumer&lt;T&gt;&gt; callback) {
+<span class="fc" id="L40">        sink.table();</span>
+<span class="fc" id="L41">        sink.tableRows(null, false);</span>
+<span class="fc" id="L42">        renderHeader(sink);</span>
+<span class="fc" id="L43">        callback.accept(element -&gt; renderRow(sink, element));</span>
+<span class="fc" id="L44">        sink.tableRows_();</span>
+<span class="fc" id="L45">        sink.table_();</span>
+<span class="fc" id="L46">    }</span>
+
+    /**
+     * Render table.
+     *
+     * @param sink
+     *            the sink
+     * @param elements
+     *            the elements
+     */
+    default void renderTable(Sink sink, Iterable&lt;T&gt; elements) {
+<span class="fc" id="L57">        renderTable(sink, elements::forEach);</span>
+<span class="fc" id="L58">    }</span>
+
+    /**
+     * Render header.
+     *
+     * @param sink
+     *            the sink
+     */
+    default void renderHeader(Sink sink) {
+<span class="fc" id="L67">        sink.tableRow();</span>
+<span class="fc" id="L68">        getHeaders().forEach(header -&gt; {</span>
+<span class="fc" id="L69">            sink.tableHeaderCell();</span>
+<span class="fc" id="L70">            sink.text(header);</span>
+<span class="fc" id="L71">            sink.tableHeaderCell_();</span>
+<span class="fc" id="L72">        });</span>
+<span class="fc" id="L73">        sink.tableRow_();</span>
+<span class="fc" id="L74">    }</span>
+
+    /**
+     * Gets the headers.
+     *
+     * @return the headers
+     */
+    List&lt;String&gt; getHeaders();
+
+    /**
+     * Render row.
+     *
+     * @param sink
+     *            the sink
+     * @param element
+     *            the element
+     */
+    default void renderRow(Sink sink, T element) {
+<span class="fc" id="L92">        sink.tableRow();</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int i = 0; i &lt; getColumnCount(); ++i) {</span>
+<span class="fc" id="L94">            sink.tableCell();</span>
+<span class="fc" id="L95">            renderCell(sink, element, i);</span>
+<span class="fc" id="L96">            sink.tableCell_();</span>
+        }
+<span class="fc" id="L98">        sink.tableRow_();</span>
+<span class="fc" id="L99">    }</span>
+
+    /**
+     * Render cell.
+     *
+     * @param sink
+     *            the sink
+     * @param element
+     *            the element
+     * @param index
+     *            the index
+     */
+    void renderCell(Sink sink, T element, int index);
+
+    /**
+     * Gets the column count.
+     *
+     * @return the column count
+     */
+    default int getColumnCount() {
+<span class="fc" id="L119">        return getHeaders().size();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

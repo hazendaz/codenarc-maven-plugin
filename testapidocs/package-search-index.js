@@ -1,1 +1,1 @@
-packageSearchIndex = [{"l":"All Packages","url":"allpackages-index.html"},{"l":"io.github.crizzis.codenarc"},{"l":"io.github.crizzis.codenarc.parser"},{"l":"io.github.crizzis.codenarc.report"},{"l":"io.github.crizzis.codenarc.util"}]
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"io.github.crizzis.codenarc"},{"l":"io.github.crizzis.codenarc.parser"},{"l":"io.github.crizzis.codenarc.report"},{"l":"io.github.crizzis.codenarc.util"}];updateSearchResults();

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PackageSummaryTableRenderer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CodeNarc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">io.github.crizzis.codenarc.report</a> &gt; <span class="el_source">PackageSummaryTableRenderer.java</span></div><h1>PackageSummaryTableRenderer.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package io.github.crizzis.codenarc.report;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
+
+import lombok.Getter;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.maven.doxia.sink.Sink;
+import org.codenarc.results.Results;
+
+/**
+ * The Class PackageSummaryTableRenderer.
+ */
+class PackageSummaryTableRenderer implements TableRenderer&lt;Results&gt;, Localizable {
+
+    /** The priority one. */
+    private static final int PRIORITY_ONE = 1;
+    /** The priority two. */
+    private static final int PRIORITY_TWO = 2;
+    /** The priority three. */
+    private static final int PRIORITY_THREE = 3;
+
+    /** The default package name. */
+    private final String defaultPackageName;
+
+    /** The headers. */
+    @Getter
+    private final List&lt;String&gt; headers;
+
+    /**
+     * Instantiates a new package summary table renderer.
+     *
+     * @param locale
+     *            the locale
+     */
+<span class="fc" id="L53">    PackageSummaryTableRenderer(Locale locale) {</span>
+<span class="fc" id="L54">        ResourceBundle messages = getCodeNarcMessages(locale);</span>
+<span class="fc" id="L55">        this.defaultPackageName = messages.getString(&quot;report.codenarc.default_package&quot;);</span>
+<span class="fc" id="L56">        this.headers = List.of(messages.getString(&quot;report.codenarc.package&quot;),</span>
+<span class="fc" id="L57">                messages.getString(&quot;report.codenarc.files_with_violations&quot;),</span>
+<span class="fc" id="L58">                messages.getString(&quot;report.codenarc.total_violations&quot;),</span>
+<span class="fc" id="L59">                messages.getString(&quot;report.codenarc.priority_one_violations&quot;),</span>
+<span class="fc" id="L60">                messages.getString(&quot;report.codenarc.priority_two_violations&quot;),</span>
+<span class="fc" id="L61">                messages.getString(&quot;report.codenarc.priority_three_violations&quot;));</span>
+<span class="fc" id="L62">    }</span>
+
+    @Override
+    public void renderCell(Sink sink, Results element, int index) {
+<span class="pc bpc" id="L66" title="1 of 7 branches missed.">        switch (index) {</span>
+<span class="fc" id="L67">            case 0 -&gt; sink.text(getPackageName(element));</span>
+<span class="fc" id="L68">            case 1 -&gt; sink.text(String.valueOf(element.getNumberOfFilesWithViolations(PRIORITY_THREE, false)));</span>
+<span class="fc" id="L69">            case 2 -&gt; sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_ONE, false)</span>
+<span class="fc" id="L70">                    + element.getNumberOfViolationsWithPriority(PRIORITY_TWO, false)</span>
+<span class="fc" id="L71">                    + element.getNumberOfViolationsWithPriority(PRIORITY_THREE, false)));</span>
+<span class="fc" id="L72">            case 3 -&gt; sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_ONE, false)));</span>
+<span class="fc" id="L73">            case 4 -&gt; sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_TWO, false)));</span>
+<span class="fc" id="L74">            case 5 -&gt; sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_THREE, false)));</span>
+        }
+<span class="fc" id="L76">    }</span>
+
+    /**
+     * Get package name.
+     *
+     * @param element
+     *            the element
+     *
+     * @return the string
+     */
+    private String getPackageName(Results element) {
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        return StringUtils.isBlank(element.getPath()) ? defaultPackageName : element.getPath().replace(&quot;/&quot;, &quot;.&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

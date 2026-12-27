@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ResultWalker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CodeNarc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">io.github.crizzis.codenarc.report</a> &gt; <span class="el_source">ResultWalker.java</span></div><h1>ResultWalker.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2020-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package io.github.crizzis.codenarc.report;
+
+import java.util.Comparator;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+import org.codenarc.results.Results;
+
+/**
+ * Performs a DFS traversal of CodeNarc results
+ */
+@SuppressWarnings(&quot;unchecked&quot;)
+class ResultWalker {
+
+    /** The files. */
+<span class="fc" id="L32">    static final Predicate&lt;Results&gt; FILES = Results::isFile;</span>
+    /** The directories. */
+<span class="fc" id="L34">    static final Predicate&lt;Results&gt; DIRECTORIES = Predicate.not(FILES);</span>
+    /** The source roots. */
+<span class="fc" id="L36">    static final Predicate&lt;Results&gt; SOURCE_ROOTS = DIRECTORIES</span>
+<span class="fc bfc" id="L37" title="All 4 branches covered.">            .and(results -&gt; Objects.nonNull(results.getPath()) &amp;&amp; results.getPath().isBlank());</span>
+    /** The directories with files. */
+<span class="fc" id="L39">    static final Predicate&lt;Results&gt; DIRECTORIES_WITH_FILES = results -&gt; results.getChildren().stream().anyMatch(FILES);</span>
+
+    /**
+     * Instantiates a new result walker.
+     */
+<span class="fc" id="L44">    ResultWalker() {</span>
+<span class="fc" id="L45">    }</span>
+
+    /**
+     * Walk.
+     *
+     * @param results
+     *            the results
+     * @param filter
+     *            the filter
+     * @param action
+     *            the action
+     */
+    void walk(Results results, Predicate&lt;Results&gt; filter, Consumer&lt;Results&gt; action) {
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (filter.test(results)) {</span>
+<span class="fc" id="L59">            action.accept(results);</span>
+        }
+<span class="fc" id="L61">        results.getChildren().stream().sorted(Comparator.comparing(Results::isFile).reversed())</span>
+<span class="fc" id="L62">                .forEachOrdered(child -&gt; walk((Results) child, filter, action));</span>
+<span class="fc" id="L63">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
