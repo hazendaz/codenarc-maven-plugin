@@ -49,16 +49,10 @@ class ViolationTableRenderer implements TableRenderer<Violation>, Localizable {
     @Override
     public void renderCell(Sink sink, Violation element, int index) {
         switch (index) {
-            case 0:
-                sink.text(element.getRule().getName());
-                break;
-            case 1:
-                sink.text(String.valueOf(element.getRule().getPriority()));
-                break;
-            case 2:
-                sink.text(String.valueOf(element.getLineNumber()));
-                break;
-            case 3:
+            case 0 -> sink.text(element.getRule().getName());
+            case 1 -> sink.text(String.valueOf(element.getRule().getPriority()));
+            case 2 -> sink.text(String.valueOf(element.getLineNumber()));
+            case 3 -> {
                 sink.paragraph();
                 sink.italic();
                 sink.text(element.getSourceLine());
@@ -67,7 +61,7 @@ class ViolationTableRenderer implements TableRenderer<Violation>, Localizable {
                 sink.paragraph();
                 sink.text(element.getMessage());
                 sink.paragraph_();
-                break;
+            }
         }
     }
 }

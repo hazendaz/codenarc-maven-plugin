@@ -218,7 +218,7 @@ public class CodeNarcXmlParser {
          *
          * @return the analysis
          */
-        public CodeNarcAnalysis getAnalysis() {
+        private CodeNarcAnalysis getAnalysis() {
             return consumer.getAnalysis();
         }
     }
@@ -243,7 +243,7 @@ public class CodeNarcXmlParser {
          *
          * @return the event filter
          */
-        public static EventFilter filter() {
+        private static EventFilter filter() {
             return new NodesAttributesAndCharactersOnly();
         }
 

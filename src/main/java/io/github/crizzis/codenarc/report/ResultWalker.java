@@ -15,9 +15,7 @@
  */
 package io.github.crizzis.codenarc.report;
 
-import java.util.ArrayDeque;
 import java.util.Comparator;
-import java.util.Deque;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -39,9 +37,6 @@ class ResultWalker {
             .and(results -> Objects.nonNull(results.getPath()) && results.getPath().isBlank());
     /** The directories with files. */
     static final Predicate<Results> DIRECTORIES_WITH_FILES = results -> results.getChildren().stream().anyMatch(FILES);
-
-    /** The to visit. */
-    private final Deque<Results> toVisit = new ArrayDeque<>();
 
     /**
      * Instantiates a new result walker.

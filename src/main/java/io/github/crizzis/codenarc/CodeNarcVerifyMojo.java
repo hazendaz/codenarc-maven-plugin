@@ -137,14 +137,14 @@ public class CodeNarcVerifyMojo extends AbstractMojo implements AnalysisScopeCon
 
     /**
      * The filesets containing source files to be analyzed. Defaults to
-     * {@code ${project.basedir}/src/main/groovy/**&#47;*.groovy}
+     * <code>${project.basedir}/src/main/groovy/**&#47;*.groovy</code>
      */
     @Parameter(property = "codenarc.sources")
     private FileSet[] sources;
 
     /**
      * The filesets containing source files to be analyzed. Defaults to
-     * {@code ${project.basedir}/src/test/groovy/**&#47;*.groovy}
+     * <code>${project.basedir}/src/test/groovy/**&#47;*.groovy</code>
      */
     @Parameter(property = "codenarc.testSources")
     private FileSet[] testSources;

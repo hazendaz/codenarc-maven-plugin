@@ -18,6 +18,7 @@ package io.github.crizzis.codenarc.util;
 import static org.junit.jupiter.api.DisplayNameGenerator.parameterTypesAsString;
 
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Locale;
 
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -42,12 +43,13 @@ public class Phrasify implements DisplayNameGenerator {
     }
 
     @Override
-    public String generateDisplayNameForNestedClass(Class<?> nestedClass) {
-        return phrasify(wrapped.generateDisplayNameForNestedClass(nestedClass));
+    public String generateDisplayNameForNestedClass(List<Class<?>> enclosingInstanceTypes, Class<?> nestedClass) {
+        return phrasify(wrapped.generateDisplayNameForNestedClass(enclosingInstanceTypes, nestedClass));
     }
 
     @Override
-    public String generateDisplayNameForMethod(Class<?> testClass, Method testMethod) {
+    public String generateDisplayNameForMethod(List<Class<?>> enclosingInstanceTypes, Class<?> testClass,
+            Method testMethod) {
         String displayName = phrasify(testMethod.getName());
         if (hasParameters(testMethod)) {
             displayName += ' ' + parameterTypesAsString(testMethod);

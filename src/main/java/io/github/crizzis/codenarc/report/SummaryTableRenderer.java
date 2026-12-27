@@ -72,23 +72,16 @@ class SummaryTableRenderer implements TableRenderer<DirectoryResults>, Localizab
      * @return the int
      */
     public int getValue(DirectoryResults element, int index) {
-        switch (index) {
-            case 0:
-                return element.getTotalNumberOfFiles();
-            case 1:
-                return element.getNumberOfFilesWithViolations(PRIORITY_THREE);
-            case 2:
-                return (element.getNumberOfViolationsWithPriority(PRIORITY_ONE)
-                        + element.getNumberOfViolationsWithPriority(PRIORITY_TWO)
-                        + element.getNumberOfViolationsWithPriority(PRIORITY_THREE));
-            case 3:
-                return element.getNumberOfViolationsWithPriority(PRIORITY_ONE);
-            case 4:
-                return element.getNumberOfViolationsWithPriority(PRIORITY_TWO);
-            case 5:
-                return element.getNumberOfViolationsWithPriority(PRIORITY_THREE);
-            default:
-                throw new IllegalArgumentException("Invalid table cell index");
-        }
+        return switch (index) {
+            case 0 -> element.getTotalNumberOfFiles();
+            case 1 -> element.getNumberOfFilesWithViolations(PRIORITY_THREE);
+            case 2 -> element.getNumberOfViolationsWithPriority(PRIORITY_ONE)
+                    + element.getNumberOfViolationsWithPriority(PRIORITY_TWO)
+                    + element.getNumberOfViolationsWithPriority(PRIORITY_THREE);
+            case 3 -> element.getNumberOfViolationsWithPriority(PRIORITY_ONE);
+            case 4 -> element.getNumberOfViolationsWithPriority(PRIORITY_TWO);
+            case 5 -> element.getNumberOfViolationsWithPriority(PRIORITY_THREE);
+            default -> throw new IllegalArgumentException("Invalid table cell index");
+        };
     }
 }

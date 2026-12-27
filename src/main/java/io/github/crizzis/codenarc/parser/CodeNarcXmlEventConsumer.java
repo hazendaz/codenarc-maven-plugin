@@ -43,7 +43,6 @@ import org.codenarc.rule.Violation;
 /**
  * The Class CodeNarcXmlEventConsumer.
  */
-@SuppressWarnings("unchecked")
 class CodeNarcXmlEventConsumer {
 
     /** The path separator. */
@@ -392,18 +391,6 @@ class CodeNarcXmlEventConsumer {
     }
 
     /**
-     * Get total files.
-     *
-     * @param startElement
-     *            the start element
-     *
-     * @return the integer
-     */
-    private Integer getTotalFiles(StartElement startElement) {
-        return Integer.valueOf(getAttributeValue(startElement, "totalFiles"));
-    }
-
-    /**
      * Get path.
      *
      * @param startElement
@@ -488,7 +475,7 @@ class CodeNarcXmlEventConsumer {
      * @return the t
      */
     private <T> T popAs(Class<T> expectedClass) {
-        return (T) currentContext.pop();
+        return expectedClass.cast(currentContext.pop());
     }
 
     /**
@@ -502,7 +489,7 @@ class CodeNarcXmlEventConsumer {
      * @return the t
      */
     private <T> T peekAs(Class<T> expectedClass) {
-        return (T) currentContext.peek();
+        return expectedClass.cast(currentContext.peek());
     }
 
     /**
@@ -586,7 +573,7 @@ class CodeNarcXmlEventConsumer {
          *
          * @return the results
          */
-        public Results toFileResults() {
+        private Results toFileResults() {
             return new FileResults(name, violations);
         }
     }

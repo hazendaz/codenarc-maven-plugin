@@ -112,8 +112,18 @@ public class CodeNarcReportMojo extends AbstractMavenReport {
     }
 
     @Override
-    public String getOutputName() {
+    public String getOutputPath() {
         return "codenarc";
+    }
+
+    /**
+     * @deprecated Use {@link #getOutputPath()} instead.
+     */
+    @Deprecated
+    @Override
+    @SuppressWarnings("InlineMeSuggester") // MavenReport still requires this method and it must remain overridable.
+    public String getOutputName() {
+        return getOutputPath();
     }
 
     @Override

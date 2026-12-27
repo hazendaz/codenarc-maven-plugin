@@ -259,8 +259,11 @@ public class CodeNarcGoalIT {
                 containsString("The parameter 'indentSize' should be positive, using '2' as default."));
         assertThat(helpText(invalidOutput), equalTo(helpText(defaultOutput)));
         assertThat(customOutput, containsString("\n        detail (Default: false)\n"));
-        assertThat(customOutput, containsString(
-                "\n            If true, display all settable\n" + "            properties for each goal.\n"));
+        assertThat(customOutput, containsString("""
+
+                            If true, display all settable
+                            properties for each goal.
+                """));
         assertThat(customOutput, containsString("lineLength (Default: 80)"));
         assertThat(customOutput, containsString("indentSize (Default: 2)"));
     }

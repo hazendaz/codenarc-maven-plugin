@@ -64,26 +64,14 @@ class PackageSummaryTableRenderer implements TableRenderer<Results>, Localizable
     @Override
     public void renderCell(Sink sink, Results element, int index) {
         switch (index) {
-            case 0:
-                sink.text(getPackageName(element));
-                break;
-            case 1:
-                sink.text(String.valueOf(element.getNumberOfFilesWithViolations(PRIORITY_THREE, false)));
-                break;
-            case 2:
-                sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_ONE, false)
-                        + element.getNumberOfViolationsWithPriority(PRIORITY_TWO, false)
-                        + element.getNumberOfViolationsWithPriority(PRIORITY_THREE, false)));
-                break;
-            case 3:
-                sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_ONE, false)));
-                break;
-            case 4:
-                sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_TWO, false)));
-                break;
-            case 5:
-                sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_THREE, false)));
-                break;
+            case 0 -> sink.text(getPackageName(element));
+            case 1 -> sink.text(String.valueOf(element.getNumberOfFilesWithViolations(PRIORITY_THREE, false)));
+            case 2 -> sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_ONE, false)
+                    + element.getNumberOfViolationsWithPriority(PRIORITY_TWO, false)
+                    + element.getNumberOfViolationsWithPriority(PRIORITY_THREE, false)));
+            case 3 -> sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_ONE, false)));
+            case 4 -> sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_TWO, false)));
+            case 5 -> sink.text(String.valueOf(element.getNumberOfViolationsWithPriority(PRIORITY_THREE, false)));
         }
     }
 

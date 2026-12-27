@@ -70,7 +70,7 @@ public class CodeNarcReportGenerator implements Localizable {
      */
     public void generate(CodeNarcAnalysis input, Sink sink, Locale locale) {
         sink.head();
-        generateHead(input, sink, locale);
+        generateHead(sink, locale);
         sink.head_();
         sink.body();
         generateBody(input, sink, locale);
@@ -80,14 +80,12 @@ public class CodeNarcReportGenerator implements Localizable {
     /**
      * Generate head.
      *
-     * @param input
-     *            the input
      * @param sink
      *            the sink
      * @param locale
      *            the locale
      */
-    private void generateHead(CodeNarcAnalysis input, Sink sink, Locale locale) {
+    private void generateHead(Sink sink, Locale locale) {
         sink.title();
         sink.text(getCodeNarcMessages(locale).getString("report.codenarc.name"));
         sink.title_();

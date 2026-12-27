@@ -126,12 +126,21 @@ class CodeNarcReportMojoTest {
     }
 
     /**
-     * Gets the output name should return plugin name.
+     * Checks the report path without the file extension.
      */
     @Test
-    void getOutputName_shouldReturnPluginName() {
+    void getOutputPath_shouldReturnPluginName() {
         // when, then
-        assertEquals(mojo.getOutputName(), "codenarc");
+        assertEquals("codenarc", mojo.getOutputPath());
+    }
+
+    /**
+     * Checks compatibility with callers using the legacy Maven reporting API.
+     */
+    @Test
+    @SuppressWarnings("deprecation")
+    void getOutputName_shouldReturnPluginName() {
+        assertEquals("codenarc", mojo.getOutputName());
     }
 
     /**
