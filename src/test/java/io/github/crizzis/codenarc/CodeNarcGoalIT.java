@@ -189,7 +189,7 @@ public class CodeNarcGoalIT {
     void help_shouldListGoalsWithoutParameterDetails_byDefault(@ProjectRoot File projectRoot) throws Exception {
         String output = outputOf(executeMaven(projectRoot, "codenarc:help"));
 
-        assertThat(output).contains("CodeNarc Maven Plugin 1.0.0-SNAPSHOT");
+        assertThat(output).contains(System.getProperty("codenarc.plugin.banner"));
         assertThat(output).contains("This plugin has 3 goals:");
         assertThat(output).contains("\ncodenarc:codenarc\n");
         assertThat(output).contains("\ncodenarc:help\n");
@@ -237,7 +237,7 @@ public class CodeNarcGoalIT {
     void help_shouldNotListGoals_whenSelectedGoalDoesNotExist(@ProjectRoot File projectRoot) throws Exception {
         String output = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=missing", "-Ddetail=true"));
 
-        assertThat(output).contains("CodeNarc Maven Plugin 1.0.0-SNAPSHOT");
+        assertThat(output).contains(System.getProperty("codenarc.plugin.banner"));
         assertThat(output).doesNotContain("\ncodenarc:codenarc\n");
         assertThat(output).doesNotContain("\ncodenarc:help\n");
         assertThat(output).doesNotContain("\ncodenarc:verify\n");
@@ -295,7 +295,7 @@ public class CodeNarcGoalIT {
      * @return the string
      */
     private String helpText(String output) {
-        int start = output.indexOf("[INFO] CodeNarc Maven Plugin ");
+        int start = output.indexOf("[INFO] " + System.getProperty("codenarc.plugin.banner"));
         int end = output.indexOf("[INFO] ------------------------------------------------------------------------",
                 start);
         assertThat(start >= 0 && end > start).as("Help output is missing").isTrue();

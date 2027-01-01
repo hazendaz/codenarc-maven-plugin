@@ -327,6 +327,21 @@
     </dependencies>
 
     <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+                <excludes>
+                    <exclude>projects/pom.xml</exclude>
+                </excludes>
+            </testResource>
+            <testResource>
+                <filtering>true</filtering>
+                <directory>src/test/resources</directory>
+                <includes>
+                    <include>projects/pom.xml</include>
+                </includes>
+            </testResource>
+        </testResources>
         <plugins>
             <!-- TODO: JWL Delete after base-parent 65 released -->
             <plugin>
@@ -360,6 +375,7 @@
                     <argLine>${argLine} @{jacoco.agent} -Djacoco.agent="@{jacoco.agent}"</argLine>
                     <systemPropertyVariables>
                         <maven.home>${maven.home}</maven.home>
+                        <codenarc.plugin.banner>${project.name} ${project.version}</codenarc.plugin.banner>
                     </systemPropertyVariables>
                 </configuration>
                 <executions>
