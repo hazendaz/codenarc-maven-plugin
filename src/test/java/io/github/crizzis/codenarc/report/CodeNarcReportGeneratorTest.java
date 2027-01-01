@@ -1,5 +1,5 @@
 /*
- *    Copyright 2020-2026 the original author or authors.
+ *    Copyright 2020-2027 the original author or authors.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -48,12 +48,7 @@ import static io.github.crizzis.codenarc.report.ReportElements.SUMMARY_TOTAL_FIL
 import static io.github.crizzis.codenarc.report.ReportElements.SUMMARY_TOTAL_VIOLATIONS_HEADER;
 import static io.github.crizzis.codenarc.report.ReportElements.TITLE;
 import static io.github.crizzis.codenarc.report.ReportElements.VERSION_CAPTION;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.describedAs;
-import static org.hamcrest.Matchers.equalToCompressingWhiteSpace;
-import static org.hamcrest.Matchers.hasXPath;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import io.github.crizzis.codenarc.CodeNarcVerifyMojo;
@@ -75,18 +70,18 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
 import org.apache.commons.io.IOUtils;
+import org.assertj.core.api.AbstractStringAssert;
 import org.codenarc.results.Results;
-import org.hamcrest.Matcher;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.w3c.dom.Document;
-import org.w3c.dom.Node;
 import org.xmlunit.builder.DiffBuilder;
 import org.xmlunit.builder.Input;
 import org.xmlunit.diff.Diff;
+import org.xmlunit.xpath.JAXPXPathEngine;
 
 /**
  * The Class CodeNarcReportGeneratorTest.
@@ -94,6 +89,8 @@ import org.xmlunit.diff.Diff;
 @DisplayNameGeneration(Phrasify.class)
 class CodeNarcReportGeneratorTest {
 
+    /** The xml factory. */
+    private final JAXPXPathEngine xpath = new JAXPXPathEngine();
     /** The xml factory. */
     private static final DocumentBuilderFactory XML_FACTORY = MinimalDocumentBuilderFactory.newMinimalInstance();;
 
@@ -133,7 +130,7 @@ class CodeNarcReportGeneratorTest {
         // then
         Diff reportDiff = DiffBuilder.compare(expected).withTest(Input.fromString(actual)).ignoreWhitespace()
                 .checkForSimilar().build();
-        assertThat(reportDiff.toString(), !reportDiff.hasDifferences());
+        assertThat(reportDiff.hasDifferences()).as("%s", reportDiff).isFalse();
     }
 
     /**
@@ -169,93 +166,106 @@ class CodeNarcReportGeneratorTest {
         Document actual = xmlBuilder.parse(IOUtils.toInputStream(sinkMock.terminate(), UTF_8));
 
         // then
-        assertThat(actual, hasTitleCorrectlyLocalized());
-        assertThat(actual, hasGeneralInfoSectionCorrectlyLocalized());
-        assertThat(actual, hasSummarySectionCorrectlyLocalized());
-        assertThat(actual, hasPackageSummarySectionCorrectlyLocalized());
-        assertThat(actual, hasFilesSectionCorrectlyLocalized());
+        assertTitleCorrectlyLocalized(actual);
+        assertGeneralInfoSectionCorrectlyLocalized(actual);
+        assertSummarySectionCorrectlyLocalized(actual);
+        assertPackageSummarySectionCorrectlyLocalized(actual);
+        assertFilesSectionCorrectlyLocalized(actual);
     }
 
     /**
-     * Has files section correctly localized.
+     * Assert text.
      *
-     * @return the matcher
+     * @param document
+     *            the document
+     * @param element
+     *            the element
+     *
+     * @return the abstract string assert
      */
-    private Matcher<Document> hasFilesSectionCorrectlyLocalized() {
-        return describedAs("Report with correctly localized Files section", allOf(
-                hasPath(FILES_TITLE, containsString("DE Files")),
-                hasPath(FILES_SOURCE_DIRECTORY_CAPTION, containsString("DE Source Directory")),
-                hasPath(FILES_RULE_NAME_HEADER, equalToCompressingWhiteSpace("DE Rule Name")),
-                hasPath(FILES_PRIORITY_HEADER, equalToCompressingWhiteSpace("DE Priority")),
-                hasPath(FILES_LINE_HEADER, equalToCompressingWhiteSpace("DE Line")),
-                hasPath(FILES_SOURCE_LINE_MESSAGE_HEADER, equalToCompressingWhiteSpace("DE Source Line / Message"))));
+    private AbstractStringAssert<?> assertText(Document document, ReportElements element) {
+        return assertThat(xpath.evaluate(element.path(), document)).as(element.path());
     }
 
     /**
-     * Has package summary section correctly localized.
+     * Assert files section correctly localized.
      *
-     * @return the matcher
+     * @param actual
+     *            the actual
      */
-    private Matcher<Document> hasPackageSummarySectionCorrectlyLocalized() {
-        return describedAs("Report with correctly localized Package Summary section", allOf(
-                hasPath(PACKAGE_SUMMARY_TITLE, equalToCompressingWhiteSpace("DE Package Summary")),
-                hasPath(PACKAGE_SUMMARY_SOURCE_DIRECTORY_CAPTION, containsString("DE Source Directory")),
-                hasPath(PACKAGE_SUMMARY_PACKAGE_HEADER, equalToCompressingWhiteSpace("DE Package")),
-                hasPath(PACKAGE_SUMMARY_FILES_WITH_VIOLATIONS_HEADER,
-                        equalToCompressingWhiteSpace("DE Files with Violations")),
-                hasPath(PACKAGE_SUMMARY_TOTAL_VIOLATION_HEADER, equalToCompressingWhiteSpace("DE Total Violations")),
-                hasPath(PACKAGE_SUMMARY_PRIORITY_ONE_VIOLATIONS_HEADER,
-                        equalToCompressingWhiteSpace("DE Priority 1 Violations")),
-                hasPath(PACKAGE_SUMMARY_PRIORITY_TWO_VIOLATIONS_HEADER,
-                        equalToCompressingWhiteSpace("DE Priority 2 Violations")),
-                hasPath(PACKAGE_SUMMARY_PRIORITY_THREE_VIOLATIONS_HEADER,
-                        equalToCompressingWhiteSpace("DE Priority 3 Violations"))));
+    private void assertFilesSectionCorrectlyLocalized(Document actual) {
+        assertText(actual, FILES_TITLE).contains("DE Files");
+        assertText(actual, FILES_SOURCE_DIRECTORY_CAPTION).contains("DE Source Directory");
+        assertText(actual, FILES_RULE_NAME_HEADER).isEqualToNormalizingWhitespace("DE Rule Name");
+        assertText(actual, FILES_PRIORITY_HEADER).isEqualToNormalizingWhitespace("DE Priority");
+        assertText(actual, FILES_LINE_HEADER).isEqualToNormalizingWhitespace("DE Line");
+        assertText(actual, FILES_SOURCE_LINE_MESSAGE_HEADER).isEqualToNormalizingWhitespace("DE Source Line / Message");
     }
 
     /**
-     * Has summary section correctly localized.
+     * Assert package summary section correctly localized.
      *
-     * @return the matcher
+     * @param actual
+     *            the actual
      */
-    private Matcher<Document> hasSummarySectionCorrectlyLocalized() {
-        return describedAs("Report with correctly localized Summary section",
-                allOf(hasPath(SUMMARY_SECTION_TITLE, equalToCompressingWhiteSpace("DE Summary")),
-                        hasPath(SUMMARY_TOTAL_FILES_HEADER, equalToCompressingWhiteSpace("DE Total Files")),
-                        hasPath(SUMMARY_FILES_WITH_VIOLATIONS_HEADER,
-                                equalToCompressingWhiteSpace("DE Files with Violations")),
-                        hasPath(SUMMARY_TOTAL_VIOLATIONS_HEADER, equalToCompressingWhiteSpace("DE Total Violations")),
-                        hasPath(SUMMARY_PRIORITY_ONE_VIOLATIONS_HEADER,
-                                equalToCompressingWhiteSpace("DE Priority 1 Violations")),
-                        hasPath(SUMMARY_PRIORITY_TWO_VIOLATIONS_HEADER,
-                                equalToCompressingWhiteSpace("DE Priority 2 Violations")),
-                        hasPath(SUMMARY_PRIORITY_THREE_VIOLATIONS_HEADER,
-                                equalToCompressingWhiteSpace("DE Priority 3 Violations"))));
+    private void assertPackageSummarySectionCorrectlyLocalized(Document actual) {
+        assertText(actual, PACKAGE_SUMMARY_TITLE).isEqualToNormalizingWhitespace("DE Package Summary");
+        assertText(actual, PACKAGE_SUMMARY_SOURCE_DIRECTORY_CAPTION).contains("DE Source Directory");
+        assertText(actual, PACKAGE_SUMMARY_PACKAGE_HEADER).isEqualToNormalizingWhitespace("DE Package");
+        assertText(actual, PACKAGE_SUMMARY_FILES_WITH_VIOLATIONS_HEADER)
+                .isEqualToNormalizingWhitespace("DE Files with Violations");
+        assertText(actual, PACKAGE_SUMMARY_TOTAL_VIOLATION_HEADER)
+                .isEqualToNormalizingWhitespace("DE Total Violations");
+        assertText(actual, PACKAGE_SUMMARY_PRIORITY_ONE_VIOLATIONS_HEADER)
+                .isEqualToNormalizingWhitespace("DE Priority 1 Violations");
+        assertText(actual, PACKAGE_SUMMARY_PRIORITY_TWO_VIOLATIONS_HEADER)
+                .isEqualToNormalizingWhitespace("DE Priority 2 Violations");
+        assertText(actual, PACKAGE_SUMMARY_PRIORITY_THREE_VIOLATIONS_HEADER)
+                .isEqualToNormalizingWhitespace("DE Priority 3 Violations");
     }
 
     /**
-     * Has general info section correctly localized.
+     * Assert summary section correctly localized.
      *
-     * @return the matcher
+     * @param actual
+     *            the actual
      */
-    private Matcher<Document> hasGeneralInfoSectionCorrectlyLocalized() {
-        return describedAs("Report with correctly localized General Info section",
-                allOf(hasPath(GENERAL_INFO_SECTION_TITLE, equalToCompressingWhiteSpace("DE CodeNarc Report")),
-                        hasPath(DESCRIPTION,
-                                equalToCompressingWhiteSpace(
-                                        "DE The following document contains the results of CodeNarc analysis")),
-                        hasPath(VERSION_CAPTION, containsString("DE CodeNarc Version")),
-                        hasPath(VERSION_CAPTION, containsString("DE CodeNarc Version")),
-                        hasPath(GENERATION_TIME, containsString("DE Report Time"))));
+    private void assertSummarySectionCorrectlyLocalized(Document actual) {
+        assertText(actual, SUMMARY_SECTION_TITLE).isEqualToNormalizingWhitespace("DE Summary");
+        assertText(actual, SUMMARY_TOTAL_FILES_HEADER).isEqualToNormalizingWhitespace("DE Total Files");
+        assertText(actual, SUMMARY_FILES_WITH_VIOLATIONS_HEADER)
+                .isEqualToNormalizingWhitespace("DE Files with Violations");
+        assertText(actual, SUMMARY_TOTAL_VIOLATIONS_HEADER).isEqualToNormalizingWhitespace("DE Total Violations");
+        assertText(actual, SUMMARY_PRIORITY_ONE_VIOLATIONS_HEADER)
+                .isEqualToNormalizingWhitespace("DE Priority 1 Violations");
+        assertText(actual, SUMMARY_PRIORITY_TWO_VIOLATIONS_HEADER)
+                .isEqualToNormalizingWhitespace("DE Priority 2 Violations");
+        assertText(actual, SUMMARY_PRIORITY_THREE_VIOLATIONS_HEADER)
+                .isEqualToNormalizingWhitespace("DE Priority 3 Violations");
     }
 
     /**
-     * Has title correctly localized.
+     * Assert general info section correctly localized.
      *
-     * @return the matcher
+     * @param actual
+     *            the actual
      */
-    private Matcher<Node> hasTitleCorrectlyLocalized() {
-        return describedAs("Report with correctly localized title",
-                hasPath(TITLE, equalToCompressingWhiteSpace("DE CodeNarc Report")));
+    private void assertGeneralInfoSectionCorrectlyLocalized(Document actual) {
+        assertText(actual, GENERAL_INFO_SECTION_TITLE).isEqualToNormalizingWhitespace("DE CodeNarc Report");
+        assertText(actual, DESCRIPTION)
+                .isEqualToNormalizingWhitespace("DE The following document contains the results of CodeNarc analysis");
+        assertText(actual, VERSION_CAPTION).contains("DE CodeNarc Version");
+        assertText(actual, GENERATION_TIME).contains("DE Report Time");
+    }
+
+    /**
+     * Assert title correctly localized.
+     *
+     * @param actual
+     *            the actual
+     */
+    private void assertTitleCorrectlyLocalized(Document actual) {
+        assertText(actual, TITLE).isEqualToNormalizingWhitespace("DE CodeNarc Report");
     }
 
     /**
@@ -340,17 +350,4 @@ class CodeNarcReportGeneratorTest {
         return CodeNarcVerifyMojo.class.getClassLoader().getResource(name);
     }
 
-    /**
-     * Has path.
-     *
-     * @param reportElement
-     *            the report element
-     * @param elementMatcher
-     *            the element matcher
-     *
-     * @return the matcher
-     */
-    private Matcher<Node> hasPath(ReportElements reportElement, Matcher<String> elementMatcher) {
-        return hasXPath(reportElement.path(), elementMatcher);
-    }
 }

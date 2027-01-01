@@ -1,5 +1,5 @@
 /*
- *    Copyright 2020-2026 the original author or authors.
+ *    Copyright 2020-2027 the original author or authors.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -15,11 +15,7 @@
  */
 package io.github.crizzis.codenarc;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasXPath;
-import static org.hamcrest.Matchers.not;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,11 +36,10 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.apache.maven.executor.ExecutorHelper;
 import org.apache.maven.executor.ExecutorRequest;
 import org.apache.maven.executor.ExecutorResult;
-import org.hamcrest.Matcher;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.w3c.dom.Document;
-import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
+import org.xmlunit.xpath.JAXPXPathEngine;
 
 /**
  * The Class VerifyGoalIT.
@@ -52,6 +47,8 @@ import org.xml.sax.SAXException;
 @DisplayNameGeneration(Phrasify.class)
 class VerifyGoalIT {
 
+    /** The xml factory. */
+    private final JAXPXPathEngine xpath = new JAXPXPathEngine();
     /** The xml factory. */
     private static final DocumentBuilderFactory XML_FACTORY = MinimalDocumentBuilderFactory.newMinimalInstance();
 
@@ -85,7 +82,8 @@ class VerifyGoalIT {
         assertTrue(result.success(), getOutput(result));
         assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/CodeNarc.xml")));
         Document codeNarcReport = parseXml(projectRoot, "target/CodeNarc.xml");
-        assertThat(codeNarcReport, hasProjectName("verify-minimal-config-no-violations"));
+        assertThat(xpath.evaluate("/CodeNarc/Project/@title", codeNarcReport))
+                .isEqualTo("verify-minimal-config-no-violations");
         assertOutputContains(result, "CodeNarc completed: (p1=0; p2=0; p3=0)");
         assertNoErrors(result);
     }
@@ -109,9 +107,10 @@ class VerifyGoalIT {
         // then
         assertTrue(result.success(), getOutput(result));
         Document codeNarcReport = parseXml(projectRoot, "target/CodeNarc.xml");
-        assertThat(codeNarcReport, includesSourceDirectory(1, "src/test/groovy"));
-        assertThat(codeNarcReport, includesFile("TestClassWithTestSourceViolations.groovy"));
-        assertThat(codeNarcReport, not(includesFile("TestClassWithoutViolations.groovy")));
+        assertThat(xpath.evaluate("/CodeNarc/Project/SourceDirectory[1]", codeNarcReport)).isEqualTo("src/test/groovy");
+        assertThat(xpath.selectNodes(filePath("TestClassWithTestSourceViolations.groovy"), codeNarcReport))
+                .isNotEmpty();
+        assertThat(xpath.selectNodes(filePath("TestClassWithoutViolations.groovy"), codeNarcReport)).isEmpty();
     }
 
     /**
@@ -151,12 +150,12 @@ class VerifyGoalIT {
 
         // then
         assertFalse(result.success());
-        assertThat(getOutput(result), containsString("totalPriority2Violations exceeded threshold of 3 errors with 5"));
+        assertThat(getOutput(result)).contains("totalPriority2Violations exceeded threshold of 3 errors with 5");
         assertOutputContains(result, "CodeNarc completed: (p1=0; p2=5; p3=0)");
 
         assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/CodeNarc.xml")));
         Document codeNarcReport = parseXml(projectRoot, "target/CodeNarc.xml");
-        assertThat(codeNarcReport, includesSourceDirectory(1, "src/main/groovy"));
+        assertThat(xpath.evaluate("/CodeNarc/Project/SourceDirectory[1]", codeNarcReport)).isEqualTo("src/main/groovy");
     }
 
     /**
@@ -181,11 +180,13 @@ class VerifyGoalIT {
 
         assertTrue(Files.isRegularFile(projectRoot.toPath().resolve("target/reports/CodeNarc.xml")));
         Document codeNarcReport = parseXml(projectRoot, "target/reports/CodeNarc.xml");
-        assertThat(codeNarcReport, includesSourceDirectory(1, "src/main/groovy"));
-        assertThat(codeNarcReport, includesSourceDirectory(2, "src/main/additional"));
-        assertThat(codeNarcReport, includesSourceDirectory(3, "src/test/groovy"));
-        assertThat(codeNarcReport, includesFile("TestClassIncluded.groovy"));
-        assertThat(codeNarcReport, not(includesFile("TestClassWithSomeMoreViolationsExcluded.groovy")));
+        assertThat(xpath.evaluate("/CodeNarc/Project/SourceDirectory[1]", codeNarcReport)).isEqualTo("src/main/groovy");
+        assertThat(xpath.evaluate("/CodeNarc/Project/SourceDirectory[2]", codeNarcReport))
+                .isEqualTo("src/main/additional");
+        assertThat(xpath.evaluate("/CodeNarc/Project/SourceDirectory[3]", codeNarcReport)).isEqualTo("src/test/groovy");
+        assertThat(xpath.selectNodes(filePath("TestClassIncluded.groovy"), codeNarcReport)).isNotEmpty();
+        assertThat(xpath.selectNodes(filePath("TestClassWithSomeMoreViolationsExcluded.groovy"), codeNarcReport))
+                .isEmpty();
     }
 
     /**
@@ -322,7 +323,7 @@ class VerifyGoalIT {
      *            the expected text
      */
     private void assertOutputContains(ExecutorResult result, String expected) {
-        assertThat(getOutput(result), containsString(expected));
+        assertThat(getOutput(result)).contains(expected);
     }
 
     /**
@@ -332,45 +333,19 @@ class VerifyGoalIT {
      *            the execution result
      */
     private void assertNoErrors(ExecutorResult result) {
-        assertThat(getOutput(result), not(containsString("[ERROR]")));
+        assertThat(getOutput(result)).doesNotContain("[ERROR]");
     }
 
     /**
-     * Includes source directory.
-     *
-     * @param index
-     *            the index
-     * @param sourceDirectory
-     *            the source directory
-     *
-     * @return the matcher
-     */
-    private Matcher<Node> includesSourceDirectory(int index, String sourceDirectory) {
-        return hasXPath("/CodeNarc/Project/SourceDirectory[" + index + "]", equalTo(sourceDirectory));
-    }
-
-    /**
-     * Has project name.
-     *
-     * @param projectName
-     *            the project name
-     *
-     * @return the matcher
-     */
-    private Matcher<Node> hasProjectName(String projectName) {
-        return hasXPath("/CodeNarc/Project/@title", equalTo(projectName));
-    }
-
-    /**
-     * Includes file.
+     * File path.
      *
      * @param filename
      *            the filename
      *
-     * @return the matcher
+     * @return the string
      */
-    private Matcher<Node> includesFile(String filename) {
-        return hasXPath("/CodeNarc/Package/File[@name='" + filename + "']");
+    private String filePath(String filename) {
+        return "/CodeNarc/Package/File[@name='" + filename + "']";
     }
 
     /**

@@ -1,5 +1,5 @@
 /*
- *    Copyright 2020-2026 the original author or authors.
+ *    Copyright 2020-2027 the original author or authors.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -21,10 +21,8 @@ import static io.github.crizzis.codenarc.ResultsSamples.emptyResults;
 import static io.github.crizzis.codenarc.ResultsSamples.multiplePackagesResults;
 import static io.github.crizzis.codenarc.ResultsSamples.multipleSourcesResults;
 import static io.github.crizzis.codenarc.ResultsSamples.regularPackageMultipleFilesResults;
-import static io.github.crizzis.codenarc.util.CodeNarcResultsMatcher.equalToResults;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.Matchers.equalTo;
+import static io.github.crizzis.codenarc.util.CodeNarcResultsAssertions.assertResults;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import io.github.crizzis.codenarc.util.Phrasify;
@@ -34,7 +32,6 @@ import java.nio.file.Path;
 import java.util.stream.Stream;
 
 import org.codenarc.results.Results;
-import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.util.DefaultLocale;
@@ -76,7 +73,7 @@ class CodeNarcXmlParserTest {
         Results results = parser.parse(Path.of(resource(fileName).toURI()).toFile()).getResults();
 
         // then
-        MatcherAssert.assertThat(results, equalToResults(expected));
+        assertResults(results, expected);
     }
 
     /**
@@ -106,10 +103,10 @@ class CodeNarcXmlParserTest {
                 .parse(Path.of(resource("sample/codenarc-multiple-sources.xml").toURI()).toFile());
 
         // then
-        assertThat(analysis.getReportTimestamp(), equalTo("Jan 03, 2020, 10:28:35 AM"));
-        assertThat(analysis.getCodeNarcVersion(), equalTo("0.27.0"));
-        assertThat(analysis.getProjectTitle(), equalTo("sample-mail-receiver"));
-        assertThat(analysis.getSourceDirectories(), contains("src/main/groovy", "src/test/groovy"));
+        assertThat(analysis.getReportTimestamp()).isEqualTo("Jan 03, 2020, 10:28:35 AM");
+        assertThat(analysis.getCodeNarcVersion()).isEqualTo("0.27.0");
+        assertThat(analysis.getProjectTitle()).isEqualTo("sample-mail-receiver");
+        assertThat(analysis.getSourceDirectories()).containsExactly("src/main/groovy", "src/test/groovy");
     }
 
     /**

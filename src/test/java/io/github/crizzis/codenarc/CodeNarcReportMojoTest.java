@@ -1,5 +1,5 @@
 /*
- *    Copyright 2020-2026 the original author or authors.
+ *    Copyright 2020-2027 the original author or authors.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -15,9 +15,7 @@
  */
 package io.github.crizzis.codenarc;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.instanceOf;
-import static org.hamcrest.Matchers.startsWith;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -226,8 +224,8 @@ class CodeNarcReportMojoTest {
         // when, then
         MavenReportException thrown = assertThrows(MavenReportException.class,
                 () -> mojo.executeReport(new Locale("en-US")));
-        assertThat(thrown.getMessage(), startsWith("Could not parse: "));
-        assertThat(thrown.getCause(), instanceOf(CodeNarcXmlParser.XmlParserException.class));
+        assertThat(thrown.getMessage()).startsWith("Could not parse: ");
+        assertThat(thrown.getCause()).isInstanceOf(CodeNarcXmlParser.XmlParserException.class);
     }
 
     /**

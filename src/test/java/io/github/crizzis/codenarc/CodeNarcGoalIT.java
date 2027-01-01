@@ -1,5 +1,5 @@
 /*
- *    Copyright 2020-2026 the original author or authors.
+ *    Copyright 2020-2027 the original author or authors.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -15,11 +15,7 @@
  */
 package io.github.crizzis.codenarc;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasXPath;
-import static org.hamcrest.Matchers.not;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import io.github.crizzis.codenarc.util.MavenProjectTest;
@@ -39,12 +35,11 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.apache.maven.executor.ExecutorHelper;
 import org.apache.maven.executor.ExecutorRequest;
 import org.apache.maven.executor.ExecutorResult;
-import org.hamcrest.Matcher;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.util.DefaultLocale;
 import org.w3c.dom.Document;
-import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
+import org.xmlunit.xpath.JAXPXPathEngine;
 
 /**
  * The Class CodeNarcGoalIT.
@@ -53,6 +48,8 @@ import org.xml.sax.SAXException;
 @DisplayNameGeneration(Phrasify.class)
 public class CodeNarcGoalIT {
 
+    /** The xml factory. */
+    private final JAXPXPathEngine xpath = new JAXPXPathEngine();
     /** The xml factory. */
     private static final DocumentBuilderFactory XML_FACTORY = MinimalDocumentBuilderFactory.newMinimalInstance();
 
@@ -86,16 +83,24 @@ public class CodeNarcGoalIT {
         verifyFilePresent(projectRoot, "target/CodeNarc.xml");
         verifyFilePresent(projectRoot, "target/site/codenarc.html");
         Document codenarcHtml = parseXml(projectRoot, "target/site/codenarc.html");
-        assertThat(codenarcHtml, hasSection(1, "CodeNarc Report"));
-        assertThat(codenarcHtml, hasSection(2, "Summary"));
-        assertThat(codenarcHtml, hasSection(3, "Package Summary"));
-        assertThat(codenarcHtml, hasSection(4, "Files"));
-        assertThat(codenarcHtml, hasFileViolation("com/example/TestClassWithSomeViolations.groovy", "BrokenNullCheck"));
-        assertThat(codenarcHtml, hasFileViolation("com/example/TestClassWithSomeViolations.groovy", "DuplicateMapKey"));
-        assertThat(codenarcHtml,
-                hasFileViolation("com/example/nestedpackage/TestClassWithSomeMoreViolations.groovy", "DeadCode"));
-        assertThat(codenarcHtml, hasFileViolation("com/example/nestedpackage/TestClassWithSomeMoreViolations.groovy",
-                "EmptyIfStatement"));
+        assertThat(xpath.evaluate("//main[@id='bodyColumn']/section[1]/h1/text()", codenarcHtml))
+                .isEqualTo("CodeNarc Report");
+        assertThat(xpath.evaluate("//main[@id='bodyColumn']/section[2]/h1/text()", codenarcHtml)).isEqualTo("Summary");
+        assertThat(xpath.evaluate("//main[@id='bodyColumn']/section[3]/h1/text()", codenarcHtml))
+                .isEqualTo("Package Summary");
+        assertThat(xpath.evaluate("//main[@id='bodyColumn']/section[4]/h1/text()", codenarcHtml)).isEqualTo("Files");
+        assertThat(xpath.selectNodes(
+                fileViolationPath("com/example/TestClassWithSomeViolations.groovy", "BrokenNullCheck"), codenarcHtml))
+                        .isNotEmpty();
+        assertThat(xpath.selectNodes(
+                fileViolationPath("com/example/TestClassWithSomeViolations.groovy", "DuplicateMapKey"), codenarcHtml))
+                        .isNotEmpty();
+        assertThat(xpath.selectNodes(
+                fileViolationPath("com/example/nestedpackage/TestClassWithSomeMoreViolations.groovy", "DeadCode"),
+                codenarcHtml)).isNotEmpty();
+        assertThat(
+                xpath.selectNodes(fileViolationPath("com/example/nestedpackage/TestClassWithSomeMoreViolations.groovy",
+                        "EmptyIfStatement"), codenarcHtml)).isNotEmpty();
     }
 
     /**
@@ -116,13 +121,16 @@ public class CodeNarcGoalIT {
         verifyFilePresent(projectRoot, "target/reports/CodeNarc.xml");
         verifyFilePresent(projectRoot, "target/reports/codenarc.html");
         Document codenarcHtml = parseXml(projectRoot, "target/reports/codenarc.html");
-        assertThat(codenarcHtml, hasSourceDirectory("src/main/additional"));
-        assertThat(codenarcHtml, hasFileViolation("com/example/TestClassIncluded.groovy", "ClassEndsWithBlankLine"));
-        assertThat(codenarcHtml,
-                hasFileViolation("com/example/TestClassWithSomeViolationsIncluded.groovy", "SpaceAroundMapEntryColon"));
-        assertThat(codenarcHtml,
-                not(hasFileViolation("com/example/nestedpackage/TestClassWithSomeMoreViolationsExcluded.groovy",
-                        "DeadCode")));
+        assertThat(xpath.selectNodes(sourceDirectoryPath("src/main/additional"), codenarcHtml)).isNotEmpty();
+        assertThat(xpath.selectNodes(
+                fileViolationPath("com/example/TestClassIncluded.groovy", "ClassEndsWithBlankLine"), codenarcHtml))
+                        .isNotEmpty();
+        assertThat(xpath.selectNodes(
+                fileViolationPath("com/example/TestClassWithSomeViolationsIncluded.groovy", "SpaceAroundMapEntryColon"),
+                codenarcHtml)).isNotEmpty();
+        assertThat(xpath.selectNodes(fileViolationPath(
+                "com/example/nestedpackage/TestClassWithSomeMoreViolationsExcluded.groovy", "DeadCode"), codenarcHtml))
+                        .isEmpty();
     }
 
     /**
@@ -140,8 +148,8 @@ public class CodeNarcGoalIT {
         ExecutorResult result = executeMaven(projectRoot, "-Dcodenarc.skip=true", "site");
 
         // then
-        assertThat(result.stdOutString().orElse("") + result.stdErrString().orElse(""),
-                containsString("Plugin execution skipped"));
+        assertThat(result.stdOutString().orElse("") + result.stdErrString().orElse(""))
+                .contains("Plugin execution skipped");
         assertFalse(Files.exists(projectRoot.toPath().resolve("target/reports/CodeNarc.xml")));
         assertFalse(Files.exists(projectRoot.toPath().resolve("target/site/codenarc.html")));
     }
@@ -162,8 +170,8 @@ public class CodeNarcGoalIT {
         ExecutorResult result = executeMaven(projectRoot, "-Dcodenarc.xmlOutput=false", "codenarc:codenarc");
 
         // then
-        assertThat(result.stdOutString().orElse("") + result.stdErrString().orElse(""),
-                containsString("not found - skipping HTML report generation"));
+        assertThat(result.stdOutString().orElse("") + result.stdErrString().orElse(""))
+                .contains("not found - skipping HTML report generation");
         assertFalse(Files.exists(projectRoot.toPath().resolve("target/reports/CodeNarc.xml")));
         assertFalse(Files.exists(projectRoot.toPath().resolve("target/reports/codenarc.html")));
     }
@@ -181,12 +189,12 @@ public class CodeNarcGoalIT {
     void help_shouldListGoalsWithoutParameterDetails_byDefault(@ProjectRoot File projectRoot) throws Exception {
         String output = outputOf(executeMaven(projectRoot, "codenarc:help"));
 
-        assertThat(output, containsString("CodeNarc Maven Plugin 1.0.0-SNAPSHOT"));
-        assertThat(output, containsString("This plugin has 3 goals:"));
-        assertThat(output, containsString("\ncodenarc:codenarc\n"));
-        assertThat(output, containsString("\ncodenarc:help\n"));
-        assertThat(output, containsString("\ncodenarc:verify\n"));
-        assertThat(output, not(containsString("Available parameters:")));
+        assertThat(output).contains("CodeNarc Maven Plugin 1.0.0-SNAPSHOT");
+        assertThat(output).contains("This plugin has 3 goals:");
+        assertThat(output).contains("\ncodenarc:codenarc\n");
+        assertThat(output).contains("\ncodenarc:help\n");
+        assertThat(output).contains("\ncodenarc:verify\n");
+        assertThat(output).doesNotContain("Available parameters:");
         assertFalse(Files.exists(projectRoot.toPath().resolve("target/CodeNarc.xml")));
     }
 
@@ -203,17 +211,17 @@ public class CodeNarcGoalIT {
     void help_shouldShowParameterDetailsForSelectedGoal(@ProjectRoot File projectRoot) throws Exception {
         String output = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=verify", "-Ddetail=true"));
 
-        assertThat(output, containsString("\ncodenarc:verify\n"));
-        assertThat(output, not(containsString("\ncodenarc:codenarc\n")));
-        assertThat(output, not(containsString("\ncodenarc:help\n")));
-        assertThat(output, not(containsString("This plugin has 3 goals:")));
-        assertThat(output, containsString("Available parameters:"));
-        assertThat(output, containsString("includeTests (Default: false)"));
-        assertThat(output, containsString("maxPriority2Violations (Default: -1)"));
-        assertThat(output, containsString("User property: codenarc.maxPriority2Violations"));
-        assertThat(output, containsString("xmlOutput (Default: true)"));
-        assertThat(output, containsString("Required: Yes"));
-        assertThat(output, containsString("User property: codenarc.xmlOutput"));
+        assertThat(output).contains("\ncodenarc:verify\n");
+        assertThat(output).doesNotContain("\ncodenarc:codenarc\n");
+        assertThat(output).doesNotContain("\ncodenarc:help\n");
+        assertThat(output).doesNotContain("This plugin has 3 goals:");
+        assertThat(output).contains("Available parameters:");
+        assertThat(output).contains("includeTests (Default: false)");
+        assertThat(output).contains("maxPriority2Violations (Default: -1)");
+        assertThat(output).contains("User property: codenarc.maxPriority2Violations");
+        assertThat(output).contains("xmlOutput (Default: true)");
+        assertThat(output).contains("Required: Yes");
+        assertThat(output).contains("User property: codenarc.xmlOutput");
     }
 
     /**
@@ -229,11 +237,11 @@ public class CodeNarcGoalIT {
     void help_shouldNotListGoals_whenSelectedGoalDoesNotExist(@ProjectRoot File projectRoot) throws Exception {
         String output = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=missing", "-Ddetail=true"));
 
-        assertThat(output, containsString("CodeNarc Maven Plugin 1.0.0-SNAPSHOT"));
-        assertThat(output, not(containsString("\ncodenarc:codenarc\n")));
-        assertThat(output, not(containsString("\ncodenarc:help\n")));
-        assertThat(output, not(containsString("\ncodenarc:verify\n")));
-        assertThat(output, not(containsString("Available parameters:")));
+        assertThat(output).contains("CodeNarc Maven Plugin 1.0.0-SNAPSHOT");
+        assertThat(output).doesNotContain("\ncodenarc:codenarc\n");
+        assertThat(output).doesNotContain("\ncodenarc:help\n");
+        assertThat(output).doesNotContain("\ncodenarc:verify\n");
+        assertThat(output).doesNotContain("Available parameters:");
     }
 
     /**
@@ -253,19 +261,17 @@ public class CodeNarcGoalIT {
         String customOutput = outputOf(executeMaven(projectRoot, "codenarc:help", "-Dgoal=help", "-Ddetail=true",
                 "-DlineLength=48", "-DindentSize=4"));
 
-        assertThat(invalidOutput,
-                containsString("The parameter 'lineLength' should be positive, using '80' as default."));
-        assertThat(invalidOutput,
-                containsString("The parameter 'indentSize' should be positive, using '2' as default."));
-        assertThat(helpText(invalidOutput), equalTo(helpText(defaultOutput)));
-        assertThat(customOutput, containsString("\n        detail (Default: false)\n"));
-        assertThat(customOutput, containsString("""
+        assertThat(invalidOutput).contains("The parameter 'lineLength' should be positive, using '80' as default.");
+        assertThat(invalidOutput).contains("The parameter 'indentSize' should be positive, using '2' as default.");
+        assertThat(helpText(invalidOutput)).isEqualTo(helpText(defaultOutput));
+        assertThat(customOutput).contains("\n        detail (Default: false)\n");
+        assertThat(customOutput).contains("""
 
                             If true, display all settable
                             properties for each goal.
-                """));
-        assertThat(customOutput, containsString("lineLength (Default: 80)"));
-        assertThat(customOutput, containsString("indentSize (Default: 2)"));
+                """);
+        assertThat(customOutput).contains("lineLength (Default: 80)");
+        assertThat(customOutput).contains("indentSize (Default: 2)");
     }
 
     /**
@@ -292,7 +298,7 @@ public class CodeNarcGoalIT {
         int start = output.indexOf("[INFO] CodeNarc Maven Plugin ");
         int end = output.indexOf("[INFO] ------------------------------------------------------------------------",
                 start);
-        assertThat("Help output is missing", start >= 0 && end > start, equalTo(true));
+        assertThat(start >= 0 && end > start).as("Help output is missing").isTrue();
         return output.substring(start, end);
     }
 
@@ -325,8 +331,8 @@ public class CodeNarcGoalIT {
             ExecutorResult result = executor.execute(request);
             String output = result.stdOutString().orElse("") + result.stdErrString().orElse("");
 
-            assertThat("Maven execution failed:\n" + output, result.success(), equalTo(true));
-            assertThat("Maven reported errors:\n" + output, output, not(containsString("[ERROR]")));
+            assertThat(result.success()).as("Maven execution failed:\n%s", output).isTrue();
+            assertThat(output).as("Maven reported errors:\n%s", output).doesNotContain("[ERROR]");
             return result;
         }
     }
@@ -340,48 +346,33 @@ public class CodeNarcGoalIT {
      *            the relative file path
      */
     private void verifyFilePresent(File projectRoot, String path) {
-        assertThat(Files.isRegularFile(projectRoot.toPath().resolve(path)), equalTo(true));
+        assertThat(Files.isRegularFile(projectRoot.toPath().resolve(path))).isTrue();
     }
 
     /**
-     * Has source directory.
+     * Source directory path.
      *
      * @param sourceDirectoryPath
      *            the source directory path
      *
-     * @return the matcher
+     * @return the string
      */
-    private Matcher<Node> hasSourceDirectory(String sourceDirectoryPath) {
-        return hasXPath("//h2[text() = 'Source Directory: ']/i[text() = '" + sourceDirectoryPath + "']");
+    private String sourceDirectoryPath(String sourceDirectoryPath) {
+        return "//h2[text() = 'Source Directory: ']/i[text() = '" + sourceDirectoryPath + "']";
     }
 
     /**
-     * Has section.
-     *
-     * @param sectionIndex
-     *            the section index
-     * @param caption
-     *            the caption
-     *
-     * @return the matcher
-     */
-    private Matcher<Node> hasSection(int sectionIndex, String caption) {
-        return hasXPath("//main[@id='bodyColumn']/section[" + sectionIndex + "]/h1/text()", equalTo(caption));
-    }
-
-    /**
-     * Has file violation.
+     * File violation path.
      *
      * @param fileName
      *            the file name
      * @param violation
      *            the violation
      *
-     * @return the matcher
+     * @return the string
      */
-    private Matcher<Node> hasFileViolation(final String fileName, final String violation) {
-        return hasXPath(
-                "//h3[text() = '" + fileName + "']/following-sibling::table[1]/tr/td[text() = '" + violation + "']");
+    private String fileViolationPath(final String fileName, final String violation) {
+        return "//h3[text() = '" + fileName + "']/following-sibling::table[1]/tr/td[text() = '" + violation + "']";
     }
 
     /**

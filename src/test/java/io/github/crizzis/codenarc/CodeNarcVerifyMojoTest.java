@@ -1,5 +1,5 @@
 /*
- *    Copyright 2020-2026 the original author or authors.
+ *    Copyright 2020-2027 the original author or authors.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -15,12 +15,7 @@
  */
 package io.github.crizzis.codenarc;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.hamcrest.Matchers.emptyIterable;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasProperty;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,7 +41,6 @@ import java.net.URL;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.maven.model.FileSet;
@@ -55,8 +49,6 @@ import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.project.MavenProject;
 import org.codenarc.CodeNarcRunner;
 import org.codenarc.results.Results;
-import org.hamcrest.Matcher;
-import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.Test;
@@ -356,7 +348,7 @@ class CodeNarcVerifyMojoTest {
         List<FileSet> actual = config.getValue().getFileSets();
 
         // then
-        assertThat(actual, equalToFileSets(expected));
+        assertFileSets(actual, expected);
     }
 
     /**
@@ -388,7 +380,7 @@ class CodeNarcVerifyMojoTest {
         List<FileSet> actual = config.getValue().getFileSets();
 
         // then
-        assertThat(actual, equalToFileSets(expected));
+        assertFileSets(actual, expected);
     }
 
     /**
@@ -444,9 +436,9 @@ class CodeNarcVerifyMojoTest {
         mojo.execute();
 
         // then
-        assertThat(config.getValue().getFileSets(),
-                equalToFileSets(List.of(fileSet("src/groovy", List.of("**/*.groovy"), List.of("**/*IT.groovy")),
-                        fileSet("src/groovy-test", List.of("**/*.groovy"), List.of("**/*IT.groovy")))));
+        assertFileSets(config.getValue().getFileSets(),
+                List.of(fileSet("src/groovy", List.of("**/*.groovy"), List.of("**/*IT.groovy")),
+                        fileSet("src/groovy-test", List.of("**/*.groovy"), List.of("**/*IT.groovy"))));
     }
 
     /**
@@ -477,7 +469,7 @@ class CodeNarcVerifyMojoTest {
         List<FileSet> actual = config.getValue().getFileSets();
 
         // then
-        assertThat(actual, equalToFileSets(expected));
+        assertFileSets(actual, expected);
     }
 
     /**
@@ -508,8 +500,8 @@ class CodeNarcVerifyMojoTest {
         List<String> ruleSets = config.getValue().getRuleSets();
 
         // then
-        assertThat(ruleSets,
-                containsInAnyOrder("rulesets/basic.xml", "rulesets/exceptions.xml", "rulesets/imports.xml"));
+        assertThat(ruleSets).containsExactlyInAnyOrder("rulesets/basic.xml", "rulesets/exceptions.xml",
+                "rulesets/imports.xml");
     }
 
     /**
@@ -534,9 +526,9 @@ class CodeNarcVerifyMojoTest {
         List<String> ruleSets = config.getValue().getRuleSets();
 
         // then
-        assertThat(ruleSets,
-                containsInAnyOrder("rulesets/exceptions.xml", Path.of("").toFile().toURI() + "custom/ruleset1.xml",
-                        Path.of("").toFile().toURI() + "custom/ruleset2.xml"));
+        assertThat(ruleSets).containsExactlyInAnyOrder("rulesets/exceptions.xml",
+                Path.of("").toFile().toURI() + "custom/ruleset1.xml",
+                Path.of("").toFile().toURI() + "custom/ruleset2.xml");
 
     }
 
@@ -650,30 +642,19 @@ class CodeNarcVerifyMojoTest {
     }
 
     /**
-     * Equal to file sets.
+     * Assert file sets.
      *
+     * @param actual
+     *            the actual
      * @param expected
      *            the expected
-     *
-     * @return the matcher
      */
-    private Matcher<Iterable<? extends FileSet>> equalToFileSets(List<FileSet> expected) {
-        return expected.isEmpty() ? emptyIterable()
-                : contains(expected.stream().map(this::equalToFileSet).collect(Collectors.toList()));
-    }
-
-    /**
-     * Equal to file set.
-     *
-     * @param expected
-     *            the expected
-     *
-     * @return the matcher
-     */
-    private Matcher<FileSet> equalToFileSet(FileSet expected) {
-        return Matchers.allOf(hasProperty("directory", equalTo(expected.getDirectory())),
-                hasProperty("includes", equalTo(expected.getIncludes())),
-                hasProperty("excludes", equalTo(expected.getExcludes())));
+    private static void assertFileSets(List<FileSet> actual, List<FileSet> expected) {
+        assertThat(actual).zipSatisfy(expected, (fileSet, reference) -> {
+            assertThat(fileSet.getDirectory()).isEqualTo(reference.getDirectory());
+            assertThat(fileSet.getIncludes()).isEqualTo(reference.getIncludes());
+            assertThat(fileSet.getExcludes()).isEqualTo(reference.getExcludes());
+        });
     }
 
     /**
